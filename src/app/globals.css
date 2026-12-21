@@ -1,0 +1,156 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-oswald: "Oswald", sans-serif;
+  --font-geist: "Geist", "Inter", sans-serif;
+  --font-inter: "Inter", sans-serif;
+  --font-roboto-mono: "Roboto Mono", monospace;
+  --bg-cream: #f4f4ef;
+  --bg-teal: #2f4549;
+  --bg-sand: #e6e0db;
+  --ink-primary: #1e2124;
+  --ink-muted: #4d5051;
+  --obsidian: #1e2124;
+  --cobalt: #2563eb;
+  --cobalt-ice: #dce8ff;
+  --border-stone: #d9d9d9;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  background-color: var(--bg-cream);
+  color: var(--ink-primary);
+  overflow-x: hidden;
+}
+
+/* Condensed Uppercase Display Headings matching trainer-sgs.framer.website */
+.heading-display {
+  font-family: var(--font-oswald), "Oswald", sans-serif;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  line-height: 0.96;
+}
+
+/* Hide scrollbars for horizontal program carousel */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Infinite marquee */
+@keyframes rn-marquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-rn-marquee {
+  display: flex;
+  width: max-content;
+  animation: rn-marquee 30s linear infinite;
+}
+
+.animate-rn-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* Exact Framer Royal Blue CTA Button with Left Vertical Bar */
+.rn-blue-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  background-color: #2563eb;
+  color: #ffffff;
+  border-radius: 8px;
+  padding: 13px 22px 13px 16px;
+  font-family: var(--font-geist), "Geist", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.rn-blue-btn:hover {
+  background-color: #1d4ed8;
+}
+
+.rn-blue-btn .rn-bar {
+  display: inline-block;
+  width: 2px;
+  height: 16px;
+  background-color: #ffffff;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+/* Exact Framer Pale Ice-Blue Secondary Button (FAQ "EMAIL ME") */
+.rn-ice-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  background-color: #dce8ff;
+  color: #2563eb;
+  border-radius: 8px;
+  padding: 13px 22px 13px 16px;
+  font-family: var(--font-geist), "Geist", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  transition: background-color 0.2s ease;
+}
+
+.rn-ice-btn:hover {
+  background-color: #c7dbff;
+}
+
+.rn-ice-btn .rn-bar {
+  display: inline-block;
+  width: 2px;
+  height: 16px;
+  background-color: #2563eb;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+/* Keep pill button utility for secondary subpage links */
+.rn-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  background-color: #2563eb;
+  color: #ffffff;
+  border-radius: 8px;
+  padding: 13px 22px 13px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  transition: background-color 0.2s ease;
+}
+
+.rn-pill-btn:hover {
+  background-color: #1d4ed8;
+}
+
+.rn-pill-btn .rn-pill-circle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+}

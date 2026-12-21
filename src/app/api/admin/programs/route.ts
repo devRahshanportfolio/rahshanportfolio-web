@@ -1,0 +1,113 @@
+import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
+import { getAdminSession } from "@/lib/auth";
+import { ensureSchema, getPool, isDbConfigured } from "@/lib/db";
+import { getPrograms } from "@/lib/content";
+
+export async function GET() {
+  const session = await getAdminSession();
+  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const programs = await getPrograms();
+  return NextResponse.json(programs);
+}
+
+export async function POST(req: NextRequest) {
+  const session = await getAdminSession();
+  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!isDbConfigured()) {
+    return NextResponse.json({ error: "TiDB MySQL not configured" }, { status: 400 });
+  }
+
+  try {
+    const p = await req.json();
+    await ensureSchema();
+    const pool = getPool();
+    await pool.query(
+      `INSERT INTO rn_programs (slug, title, short_description, level, duration, tags, image_url, overview, availability_note, included_items, result_quote, result_author, result_meta, sort_order)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        p.slug,
+        p.title,
+        p.short_description,
+        p.level,
+        p.duration,
+        p.tags || "",
+        p.image_url || "",
+        p.overview || "",
+        p.availability_note || "",
+        JSON.stringify(Array.isArray(p.included_items) ? p.included_items : []),
+        p.result_quote || "",
+        p.result_author || "",
+        p.result_meta || "",
+        Number(p.sort_order || 0),
+      ]
+    );
+    revalidatePath("/");
+    revalidatePath(`/programs/${p.slug}`);
+    return NextResponse.json({ ok: true });
+  } catch (error) {
+    console.error("Create program error:", error);
+    return NextResponse.json({ error: "Failed to create program" }, { status: 500 });
+  }
+}
+
+export async function PUT(req: NextRequest) {
+  const session = await getAdminSession();
+  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!isDbConfigured()) {
+    return NextResponse.json({ error: "TiDB MySQL not configured" }, { status: 400 });
+  }
+
+  try {
+    const p = await req.json();
+    await ensureSchema();
+    const pool = getPool();
+    await pool.query(
+      `UPDATE rn_programs SET slug=?, title=?, short_description=?, level=?, duration=?, tags=?, image_url=?, overview=?, availability_note=?, included_items=?, result_quote=?, result_author=?, result_meta=?, sort_order=? WHERE id=?`,
+      [
+        p.slug,
+        p.title,
+        p.short_description,
+        p.level,
+        p.duration,
+        p.tags || "",
+        p.image_url || "",
+        p.overview || "",
+        p.availability_note || "",
+        JSON.stringify(Array.isArray(p.included_items) ? p.included_items : []),
+        p.result_quote || "",
+        p.result_author || "",
+        p.result_meta || "",
+        Number(p.sort_order || 0),
+        Number(p.id),
+      ]
+    );
+    revalidatePath("/");
+    revalidatePath(`/programs/${p.slug}`);
+    return NextResponse.json({ ok: true });
+  } catch (error) {
+    console.error("Update program error:", error);
+    return NextResponse.json({ error: "Failed to update program" }, { status: 500 });
+  }
+}
+
+export async function DELETE(req: NextRequest) {
+  const session = await getAdminSession();
+  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!isDbConfigured()) {
+    return NextResponse.json({ error: "TiDB MySQL not configured" }, { status: 400 });
+  }
+
+  try {
+    const { id } = await req.json();
+    await ensureSchema();
+    const pool = getPool();
+    await pool.query("DELETE FROM rn_programs WHERE id = ?", [Number(id)]);
+    revalidatePath("/");
+    return NextResponse.json({ ok: true });
+  } catch (error) {
+    console.error("Delete program error:", error);
+    return NextResponse.json({ error: "Failed to delete program" }, { status: 500 });
+  }
+}
+
