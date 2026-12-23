@@ -31,7 +31,7 @@ export default async function HomePage() {
         {/* 1. EXACT FRAMER CINEMATIC HERO (#top) */}
         <header
           id="top"
-          className="relative min-h-screen w-full flex flex-col justify-between bg-[#111315] text-white px-5 sm:px-10 pt-28 sm:pt-32 pb-4 sm:pb-6 overflow-hidden"
+          className="relative min-h-screen w-full flex flex-col justify-between bg-[#111315] text-white px-5 sm:px-10 lg:px-6 pt-28 sm:pt-32 lg:pt-28 pb-4 sm:pb-6 lg:pb-7 overflow-hidden"
         >
           {/* Full-bleed Moody Gym Video / Poster */}
           <div className="absolute inset-0 z-0">
@@ -53,51 +53,57 @@ export default async function HomePage() {
                 className="w-full h-full object-cover object-center"
               />
             )}
-            <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/35 to-black/75" />
+            <div className="absolute inset-0 bg-gradient-to-b from-black/65 via-black/50 to-black/80" />
           </div>
 
-          {/* Top-Left-Center 2-line Credentials */}
-          <Reveal delay={50} className="relative z-10 max-w-[1360px] w-full mx-auto pt-4 sm:pl-[14%]">
-            <p className="text-[15px] sm:text-[16px] leading-[1.4] text-white/90 max-w-[260px]">
-              {settings.hero_credentials}
-            </p>
-          </Reveal>
-
-          {/* Middle 3-Column Horizontal Band */}
-          <div className="relative z-10 max-w-[1360px] w-full mx-auto my-auto py-12 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-            {/* Left: Small tagline + Bold Condensed 2-line Subheading */}
-            <Reveal delay={120} className="lg:col-span-5 flex flex-col gap-2">
-              <p className="text-[16px] sm:text-[18px] font-medium text-white/90">
-                {settings.hero_title}
+          <div className="relative z-10 max-w-[1360px] lg:max-w-none w-full mx-auto flex-1 lg:flex-none flex flex-col justify-between min-h-[calc(100svh-7.5rem)] pb-6 sm:min-h-0 sm:pb-0 lg:min-h-[calc(100vh-14.5rem)]">
+            {/* Top-Left-Center 2-line Credentials */}
+            <Reveal delay={50} className="w-full pt-2 sm:pt-4 pl-[18%] sm:pl-[14%]">
+              <p className="text-[15px] sm:text-[18px] leading-[1.4] text-white/90 max-w-[260px] sm:max-w-[300px]">
+                {settings.hero_credentials}
               </p>
-              <h4 className="heading-display text-[32px] sm:text-[38px] font-bold text-white leading-[1.02] max-w-sm">
-                {settings.hero_subtitle}
-              </h4>
             </Reveal>
 
-            {/* Center: Stacked ©20 / 26 */}
-            <Reveal delay={200} className="lg:col-span-2 flex lg:justify-center select-none">
-              <div className="heading-display text-[48px] sm:text-[54px] font-bold leading-[0.88] text-white text-left lg:text-center">
-                <div>©{settings.hero_year_top}</div>
-                <div>{settings.hero_year_bottom}</div>
+            {/* Middle 3-Column Horizontal Band */}
+            <div className="w-full flex-1 lg:flex-none lg:mt-auto pt-10 pb-2 sm:py-12 lg:pt-0 lg:pb-10 flex flex-col justify-between lg:grid lg:grid-cols-12 gap-8 sm:gap-10 lg:items-end">
+              <div className="flex flex-col gap-3 lg:contents">
+                {/* Left: Small tagline + Bold Condensed 2-line Subheading */}
+                <Reveal delay={120} className="lg:col-span-5 flex flex-col gap-1.5 sm:gap-2 max-w-[78%] sm:max-w-none lg:pb-1">
+                  <p className="text-[15px] sm:text-[18px] font-medium text-white/90">
+                    {settings.hero_title}
+                  </p>
+                  <h4 className="heading-display text-[30px] sm:text-[38px] font-bold text-white leading-[1.02] max-w-sm">
+                    {settings.hero_subtitle}
+                  </h4>
+                </Reveal>
+
+                {/* Center: Stacked ©20 / 26 */}
+                <Reveal delay={200} className="lg:col-span-2 flex justify-end lg:justify-center select-none -mt-2 sm:mt-0">
+                  <div className="heading-display text-[40px] sm:text-[68px] font-bold leading-[0.88] text-white text-right">
+                    <div>©{settings.hero_year_top}</div>
+                    <div>{settings.hero_year_bottom}</div>
+                  </div>
+                </Reveal>
               </div>
-            </Reveal>
 
-            {/* Right: 3-line description + Royal Blue Left-Bar CTA */}
-            <Reveal delay={280} className="lg:col-span-5 flex flex-col items-start lg:items-start lg:pl-12 gap-6">
-              <p className="text-[15px] sm:text-[16px] text-white/85 leading-[1.5] max-w-[340px]">
-                {settings.hero_description}
-              </p>
-              <a href="#contact" className="rn-blue-btn">
-                <span className="rn-bar" />
-                <span>{settings.hero_cta_text}</span>
-              </a>
-            </Reveal>
+              {/* Right: 3-line description + Royal Blue Left-Bar CTA */}
+              <Reveal delay={280} className="lg:col-span-5 flex flex-col items-start lg:justify-self-end gap-5 sm:gap-6 mt-auto lg:mt-0 lg:self-start">
+                <p className="text-[15px] sm:text-[16px] font-medium text-white/90 leading-[1.5] max-w-[340px]">
+                  {settings.hero_description}
+                </p>
+                <a href="#contact" className="rn-blue-btn w-full sm:w-auto">
+                  <span className="rn-bar" />
+                  <span className="flex-1 text-center sm:flex-none sm:text-left pr-4 sm:pr-0">
+                    {settings.hero_cta_text}
+                  </span>
+                </a>
+              </Reveal>
+            </div>
           </div>
 
           {/* Bottom Edge-to-Edge Giant Condensed Off-White Wordmark */}
-          <Reveal delay={350} className="relative z-10 w-full max-w-[1440px] mx-auto pt-4">
-            <h1 className="heading-display w-full text-center font-bold text-[#f5f5f0] text-[clamp(4.5rem,18vw,16.5rem)] leading-[0.82] tracking-[-0.03em] select-none">
+          <Reveal delay={350} className="relative z-10 w-full max-w-[1440px] lg:max-w-none mx-auto pt-8 sm:pt-4 lg:pt-2">
+            <h1 className="heading-display w-full text-center font-bold text-[#f5f5f0] text-[clamp(4.5rem,18vw,16.5rem)] lg:text-[clamp(6rem,17.5vw,19rem)] leading-[0.84] tracking-[-0.01em] select-none">
               {settings.brand_name}
             </h1>
           </Reveal>
@@ -119,7 +125,7 @@ export default async function HomePage() {
                     <span className="text-[#1e2124] font-bold text-base leading-none">
                       *
                     </span>
-                    <span className="font-sans text-[14px] sm:text-[15px] uppercase tracking-[0.02em] text-[#1e2124] font-medium whitespace-nowrap">
+                    <span className="font-sans text-[16px] sm:text-[17px] uppercase tracking-[0.02em] text-[#1e2124] font-bold whitespace-nowrap">
                       {item}
                     </span>
                   </div>
@@ -132,9 +138,9 @@ export default async function HomePage() {
         {/* 3. STATS & FEATURED QUOTE (#stats — Borderless 50/50 on #f4f4ef) */}
         <section
           id="stats"
-          className="bg-[#f4f4ef] text-[#1e2124] py-24 sm:py-28 px-5 sm:px-10"
+          className="bg-[#f4f4ef] text-[#1e2124] pt-12 pb-10 sm:py-28 px-5 sm:px-10 lg:px-6"
         >
-          <div className="max-w-[1360px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+          <div className="max-w-[1360px] lg:max-w-none mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
             {/* Left: Massive 4.9/5 + Caption */}
             <Reveal className="lg:col-span-6 flex flex-col gap-3">
               <AnimatedRating
@@ -179,12 +185,12 @@ export default async function HomePage() {
         {/* 4. YOUR COACH (#author — 50/50 Split with 1:1 Portrait + Signature SVG) */}
         <section
           id="author"
-          className="bg-[#f4f4ef] text-[#1e2124] py-20 sm:py-28 px-5 sm:px-10"
+          className="bg-[#f4f4ef] text-[#1e2124] pt-6 pb-16 sm:pb-28 px-5 sm:px-10 lg:px-6"
         >
-          <div className="max-w-[1360px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-            {/* Left: Near-square 1:1 Portrait Photo */}
+          <div className="max-w-[1360px] lg:max-w-none mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+            {/* Left: Portrait Photo */}
             <Reveal className="lg:col-span-6">
-              <div className="relative aspect-square w-full rounded-[16px] overflow-hidden bg-[#e6e0db]">
+              <div className="relative aspect-square lg:aspect-[5/4] w-full rounded-[16px] overflow-hidden bg-[#e6e0db]">
                 {settings.coach_image_url && (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
@@ -197,7 +203,7 @@ export default async function HomePage() {
             </Reveal>
 
             {/* Right: YOUR COACH + Cursive Signature + Coach Name + Bio */}
-            <Reveal delay={140} className="lg:col-span-6 flex flex-col gap-6 max-w-[540px]">
+            <Reveal delay={140} className="lg:col-span-6 flex flex-col gap-6 w-full">
               <div className="flex flex-col gap-3">
                 <h2 className="heading-display text-5xl sm:text-6xl lg:text-[68px] font-bold text-[#1e2124]">
                   {settings.coach_section_title}
@@ -226,17 +232,17 @@ export default async function HomePage() {
                 </p>
               </div>
 
-              <div className="flex flex-col gap-5 pt-2">
-                <p className="text-[17px] font-semibold text-[#1e2124]">
+              <div className="flex flex-col gap-5 pt-2 font-sans">
+                <p className="text-[18px] sm:text-[19px] font-bold tracking-[-0.015em] text-[#1e2124]">
                   {settings.coach_headline}
                 </p>
-                <p className="text-[16px] text-[#4d5051] leading-[1.65]">
+                <p className="text-[17px] sm:text-[18px] tracking-[-0.01em] text-[#1e2124] leading-[1.52]">
                   {settings.coach_bio_1}
                 </p>
-                <p className="text-[16px] text-[#4d5051] leading-[1.65]">
+                <p className="text-[17px] sm:text-[18px] tracking-[-0.01em] text-[#1e2124] leading-[1.52]">
                   {settings.coach_bio_2}
                 </p>
-                <p className="text-[16px] text-[#4d5051] leading-[1.65]">
+                <p className="text-[17px] sm:text-[18px] tracking-[-0.01em] text-[#1e2124] leading-[1.52]">
                   {settings.coach_bio_3}
                 </p>
               </div>
@@ -250,22 +256,22 @@ export default async function HomePage() {
         {/* 6. BENEFITS (#benefits — White Container + 3-Col Checkerboard + Protruding Center Photo) */}
         <section
           id="benefits"
-          className="bg-[#f4f4ef] text-[#1e2124] py-24 sm:py-28 px-5 sm:px-10"
+          className="bg-[#f4f4ef] text-[#1e2124] pt-12 pb-16 sm:py-28 px-5 sm:px-10 lg:px-6"
         >
-          <div className="max-w-[1080px] mx-auto flex flex-col items-center gap-20 sm:gap-24">
-            <Reveal>
-              <h2 className="heading-display text-center text-5xl sm:text-6xl lg:text-[68px] font-bold text-[#1e2124] max-w-3xl">
+          <div className="max-w-[1040px] mx-auto flex flex-col items-center gap-10 sm:gap-24">
+            <Reveal className="w-full sm:w-auto">
+              <h2 className="heading-display text-left sm:text-center text-[clamp(1.65rem,7.5vw,2.25rem)] sm:text-6xl lg:text-[68px] font-bold text-[#1e2124] max-w-3xl">
                 {settings.benefits_title}
               </h2>
             </Reveal>
 
             {/* Pure White Outer Container */}
-            <Reveal delay={100} className="w-full bg-white rounded-[16px] p-6 sm:p-8 shadow-sm">
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
+            <Reveal delay={100} className="-mx-5 w-[calc(100%+2.5rem)] sm:mx-0 sm:w-full bg-white rounded-none sm:rounded-[16px] px-5 py-7 sm:p-10 shadow-sm">
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-10 items-stretch">
                 {/* Left Column: Dark Teal Top + Warm Sand Bottom */}
-                <Reveal delay={160} className="flex flex-col gap-6 justify-between">
+                <Reveal delay={160} className="flex flex-col gap-6 justify-between lg:pt-16">
                   {b0 && (
-                    <div className="flex-1 bg-[#2f4549] text-white rounded-[10px] p-7 flex flex-col justify-between gap-8 min-h-[240px]">
+                    <div className="flex-1 bg-[#2f4549] text-white rounded-[10px] p-6 sm:p-7 flex flex-col justify-between gap-3 sm:gap-6 sm:min-h-[200px]">
                       <h3 className="heading-display text-[26px] font-bold leading-[1.08]">
                         {b0.title}
                       </h3>
@@ -275,7 +281,7 @@ export default async function HomePage() {
                     </div>
                   )}
                   {b1 && (
-                    <div className="flex-1 bg-[#e6e0db] text-[#1e2124] rounded-[10px] p-7 flex flex-col justify-between gap-8 min-h-[240px]">
+                    <div className="flex-1 bg-[#e6e0db] text-[#1e2124] rounded-[10px] p-6 sm:p-7 flex flex-col justify-between gap-3 sm:gap-6 sm:min-h-[200px]">
                       <h3 className="heading-display text-[26px] font-bold leading-[1.08]">
                         {b1.title}
                       </h3>
@@ -286,8 +292,8 @@ export default async function HomePage() {
                   )}
                 </Reveal>
 
-                {/* Center Column: Tall Vertical Gym Photo Protruding Above Top Edge */}
-                <Reveal delay={240} className="relative lg:-mt-20 min-h-[380px] lg:min-h-full rounded-[16px] overflow-hidden bg-[#1e2124] shadow-lg">
+                {/* Center Column: Vertical Gym Photo Protruding Slightly Above Top Edge */}
+                <Reveal delay={240} className="relative lg:-mt-20 min-h-[340px] lg:h-[520px] rounded-[16px] overflow-hidden bg-[#1e2124] shadow-lg">
                   {centerBenefitImage && (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
@@ -299,9 +305,9 @@ export default async function HomePage() {
                 </Reveal>
 
                 {/* Right Column: Warm Sand Top + Dark Teal Bottom */}
-                <Reveal delay={320} className="flex flex-col gap-6 justify-between">
+                <Reveal delay={320} className="flex flex-col gap-6 justify-between lg:pt-16">
                   {b2 && (
-                    <div className="flex-1 bg-[#e6e0db] text-[#1e2124] rounded-[10px] p-7 flex flex-col justify-between gap-8 min-h-[240px]">
+                    <div className="flex-1 bg-[#e6e0db] text-[#1e2124] rounded-[10px] p-6 sm:p-7 flex flex-col justify-between gap-3 sm:gap-6 sm:min-h-[200px]">
                       <h3 className="heading-display text-[26px] font-bold leading-[1.08]">
                         {b2.title}
                       </h3>
@@ -311,7 +317,7 @@ export default async function HomePage() {
                     </div>
                   )}
                   {b3 && (
-                    <div className="flex-1 bg-[#2f4549] text-white rounded-[10px] p-7 flex flex-col justify-between gap-8 min-h-[240px]">
+                    <div className="flex-1 bg-[#2f4549] text-white rounded-[10px] p-6 sm:p-7 flex flex-col justify-between gap-3 sm:gap-6 sm:min-h-[200px]">
                       <h3 className="heading-display text-[26px] font-bold leading-[1.08]">
                         {b3.title}
                       </h3>
@@ -349,7 +355,7 @@ export default async function HomePage() {
         {/* 10. CONTACT (#contact — Full-bleed Moody Gym Photo + #f4f4ef Form Card) */}
         <section
           id="contact"
-          className="relative bg-[#14171a] text-white py-24 sm:py-28 px-5 sm:px-10 overflow-hidden"
+          className="relative bg-[#14171a] text-white py-24 sm:py-28 px-5 sm:px-10 lg:px-6 overflow-hidden"
         >
           {settings.contact_bg_url && (
             <div className="absolute inset-0 z-0">
@@ -363,7 +369,7 @@ export default async function HomePage() {
             </div>
           )}
 
-          <div className="relative z-10 max-w-[1360px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+          <div className="relative z-10 max-w-[1360px] lg:max-w-none mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
             {/* Left Column: Heading + Intro + 4 Underlined Links with White Icon Badges */}
             <Reveal className="lg:col-span-6 flex flex-col gap-8">
               <div className="flex flex-col gap-5">

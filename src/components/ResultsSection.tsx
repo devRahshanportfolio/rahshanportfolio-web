@@ -84,9 +84,9 @@ export default function ResultsSection({
   return (
     <section
       id="results"
-      className="bg-[#2f4549] text-[#f4f4ef] py-24 sm:py-28 px-5 sm:px-10"
+      className="bg-[#2f4549] text-[#f4f4ef] py-24 sm:py-28 px-5 sm:px-10 lg:px-6"
     >
-      <div className="max-w-[1360px] mx-auto flex flex-col gap-20 sm:gap-28">
+      <div className="max-w-[1360px] lg:max-w-none mx-auto flex flex-col gap-20 sm:gap-28">
         {/* Exact Framer Stacked Alternating Zigzag Blocks */}
         {results.map((item, idx) => {
           const isReversed = idx % 2 === 1;
