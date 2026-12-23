@@ -1,7 +1,103 @@
 "use client";
 
-import { useState } from "react";
-import { CheckCircle2 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Check, CheckCircle2, ChevronDown } from "lucide-react";
+
+function CustomSelect({
+  label,
+  value,
+  onChange,
+  options,
+  placeholder = "Select one",
+}: {
+  label: string;
+  value: string;
+  onChange: (val: string) => void;
+  options: string[];
+  placeholder?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    function handleOutside(e: MouseEvent) {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(e.target as Node)
+      ) {
+        setOpen(false);
+      }
+    }
+    function handleKey(e: KeyboardEvent) {
+      if (e.key === "Escape") setOpen(false);
+    }
+    document.addEventListener("mousedown", handleOutside);
+    document.addEventListener("keydown", handleKey);
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      document.removeEventListener("keydown", handleKey);
+    };
+  }, []);
+
+  return (
+    <div
+      ref={containerRef}
+      className="relative flex flex-col gap-1.5 text-[13px] font-medium text-[#1e2124]"
+    >
+      <span>{label}</span>
+      <button
+        type="button"
+        onClick={() => setOpen((prev) => !prev)}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        className={`w-full flex items-center justify-between rounded-t-[8px] border-0 border-b bg-[#ecece6] px-3.5 py-2.5 text-left text-[16px] sm:text-[14px] transition-colors focus:outline-none ${
+          open ? "border-[#2563eb]" : "border-[#9ca3af]"
+        }`}
+      >
+        <span className={value ? "text-[#1e2124]" : "text-[#7a7e80]"}>
+          {value || placeholder}
+        </span>
+        <ChevronDown
+          className={`w-4 h-4 text-[#4d5051] shrink-0 transition-transform duration-200 ${
+            open ? "rotate-180" : ""
+          }`}
+        />
+      </button>
+
+      {open && (
+        <ul
+          role="listbox"
+          className="absolute left-0 right-0 top-full mt-1.5 z-30 max-h-60 overflow-y-auto rounded-[12px] bg-white p-1.5 shadow-[0_12px_32px_rgba(0,0,0,0.14)] border border-[#e5e7eb]"
+        >
+          {options.map((opt) => {
+            const selected = opt === value;
+            return (
+              <li key={opt}>
+                <button
+                  type="button"
+                  role="option"
+                  aria-selected={selected}
+                  onClick={() => {
+                    onChange(opt);
+                    setOpen(false);
+                  }}
+                  className={`w-full flex items-center justify-between rounded-[8px] px-3 py-2.5 text-left text-[14px] transition-colors ${
+                    selected
+                      ? "bg-[#dce8ff]/60 text-[#2563eb] font-semibold"
+                      : "text-[#1e2124] hover:bg-[#f4f4ef]"
+                  }`}
+                >
+                  <span>{opt}</span>
+                  {selected && <Check className="w-4 h-4 shrink-0" />}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+}
 
 export default function ContactForm({
   defaultProgram = "",
@@ -31,6 +127,10 @@ export default function ContactForm({
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (!programInterest || !primaryGoal) {
+      setError("Please select your program interest and primary goal.");
+      return;
+    }
     setSubmitting(true);
     setError("");
     try {
@@ -116,44 +216,19 @@ export default function ContactForm({
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-          <label className="flex flex-col gap-1.5 text-[13px] font-medium text-[#1e2124]">
-            <span>Program interest*</span>
-            <select
-              required
-              value={programInterest}
-              onChange={(e) => setProgramInterest(e.target.value)}
-              className="w-full rounded-t-[8px] border-0 border-b border-[#9ca3af] bg-[#ecece6] px-3.5 py-2.5 text-[14px] text-[#1e2124] focus:outline-none focus:border-[#2563eb] transition-colors"
-            >
-              <option value="" disabled>
-                Select one
-              </option>
-              {programOptions.map((opt) => (
-                <option key={opt} value={opt}>
-                  {opt}
-                </option>
-              ))}
-              <option value="Not sure yet">Not sure yet</option>
-            </select>
-          </label>
+          <CustomSelect
+            label="Program interest*"
+            value={programInterest}
+            onChange={setProgramInterest}
+            options={[...programOptions, "Not sure yet"]}
+          />
 
-          <label className="flex flex-col gap-1.5 text-[13px] font-medium text-[#1e2124]">
-            <span>Primary goal*</span>
-            <select
-              required
-              value={primaryGoal}
-              onChange={(e) => setPrimaryGoal(e.target.value)}
-              className="w-full rounded-t-[8px] border-0 border-b border-[#9ca3af] bg-[#ecece6] px-3.5 py-2.5 text-[14px] text-[#1e2124] focus:outline-none focus:border-[#2563eb] transition-colors"
-            >
-              <option value="" disabled>
-                Select one
-              </option>
-              {goalOptions.map((opt) => (
-                <option key={opt} value={opt}>
-                  {opt}
-                </option>
-              ))}
-            </select>
-          </label>
+          <CustomSelect
+            label="Primary goal*"
+            value={primaryGoal}
+            onChange={setPrimaryGoal}
+            options={goalOptions}
+          />
         </div>
 
         <label className="flex flex-col gap-1.5 text-[13px] font-medium text-[#1e2124]">

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import Link from "next/link";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { ProgramItem } from "@/lib/types";
@@ -14,69 +14,34 @@ export default function ProgramsCarousel({
   programs: ProgramItem[];
 }) {
   const trackRef = useRef<HTMLDivElement>(null);
-  const isPausedRef = useRef(false);
-  const pauseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(() => {
-    const el = trackRef.current;
-    if (!el || programs.length === 0) return;
-
-    let rafId = 0;
-    let lastTime = performance.now();
-    const speedPxPerSec = 42; // smooth continuous X-axis slide
-
-    const step = (now: number) => {
-      const dt = Math.min(50, now - lastTime) / 1000;
-      lastTime = now;
-
-      if (!isPausedRef.current) {
-        el.scrollLeft += speedPxPerSec * dt;
-        const halfWidth = el.scrollWidth / 2;
-        if (halfWidth > 0 && el.scrollLeft >= halfWidth) {
-          el.scrollLeft -= halfWidth;
-        }
-      }
-
-      rafId = requestAnimationFrame(step);
-    };
-
-    rafId = requestAnimationFrame(step);
-
-    return () => {
-      cancelAnimationFrame(rafId);
-      if (pauseTimerRef.current) clearTimeout(pauseTimerRef.current);
-    };
-  }, [programs.length]);
 
   function scrollByCard(dir: -1 | 1) {
     const el = trackRef.current;
     if (!el) return;
-    isPausedRef.current = true;
-    if (pauseTimerRef.current) clearTimeout(pauseTimerRef.current);
 
-    const halfWidth = el.scrollWidth / 2;
-    if (dir === -1 && el.scrollLeft < 20 && halfWidth > 0) {
-      el.scrollLeft += halfWidth;
+    const firstCard = el.firstElementChild as HTMLElement | null;
+    const gap = window.innerWidth < 640 ? 20 : 32;
+    const step = firstCard ? firstCard.offsetWidth + gap : Math.min(440, el.clientWidth * 0.85);
+    const maxScroll = el.scrollWidth - el.clientWidth;
+
+    if (dir === 1 && el.scrollLeft >= maxScroll - 4) {
+      el.scrollTo({ left: 0, behavior: "smooth" });
+    } else if (dir === -1 && el.scrollLeft <= 4) {
+      el.scrollTo({ left: maxScroll, behavior: "smooth" });
+    } else {
+      el.scrollTo({
+        left: Math.max(0, Math.min(maxScroll, el.scrollLeft + dir * step)),
+        behavior: "smooth",
+      });
     }
-
-    const width = el.clientWidth;
-    const step = Math.min(440, width * 0.85);
-    el.scrollBy({ left: dir * step, behavior: "smooth" });
-
-    pauseTimerRef.current = setTimeout(() => {
-      isPausedRef.current = false;
-    }, 900);
   }
-
-  const loopPrograms =
-    programs.length > 0 ? [...programs, ...programs] : [];
 
   return (
     <section
       id="programs"
-      className="bg-[#2f4549] text-[#f4f4ef] py-24 sm:py-28 px-5 sm:px-10 overflow-hidden"
+      className="bg-[#2f4549] text-[#f4f4ef] py-24 sm:py-28 px-5 sm:px-10 lg:px-6 overflow-hidden"
     >
-      <div className="max-w-[1360px] mx-auto flex flex-col gap-12 sm:gap-16">
+      <div className="max-w-[1360px] lg:max-w-none mx-auto flex flex-col gap-12 sm:gap-16">
         {/* Header Row: Giant 2-line Heading Left + Dark Rounded-Square Arrows Right */}
         <Reveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
           <h2 className="heading-display text-5xl sm:text-6xl lg:text-[68px] font-bold text-[#f4f4ef] max-w-xl">
@@ -102,29 +67,17 @@ export default function ProgramsCarousel({
           </div>
         </Reveal>
 
-        {/* Continuous Auto-Sliding Borderless Carousel directly on #2f4549 */}
+        {/* Borderless Carousel directly on #2f4549 */}
         <Reveal delay={140}>
           <div
             ref={trackRef}
-          onMouseEnter={() => {
-            isPausedRef.current = true;
-          }}
-          onMouseLeave={() => {
-            isPausedRef.current = false;
-          }}
-          onTouchStart={() => {
-            isPausedRef.current = true;
-          }}
-          onTouchEnd={() => {
-            isPausedRef.current = false;
-          }}
-          className="flex gap-8 overflow-x-auto no-scrollbar pb-2 -mx-5 px-5 sm:mx-0 sm:px-0"
-        >
-          {loopPrograms.map((program, idx) => (
+            className="flex gap-5 sm:gap-8 overflow-x-auto no-scrollbar pb-2 -mx-5 px-5 sm:mx-0 sm:px-0"
+          >
+          {programs.map((program, idx) => (
             <Link
               key={`${program.slug}-${idx}`}
               href={`/programs/${program.slug}`}
-              className="group shrink-0 w-[86vw] sm:w-[380px] lg:w-[calc(33.333%-21.33px)] flex flex-col justify-between gap-6"
+              className="group shrink-0 w-[78vw] sm:w-[380px] lg:w-[calc(33.333%-21.33px)] flex flex-col justify-between gap-6"
             >
               {/* Top Text Stack directly on #2f4549 */}
               <div className="flex flex-col gap-3">

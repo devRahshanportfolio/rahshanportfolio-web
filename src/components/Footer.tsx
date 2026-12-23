@@ -43,8 +43,8 @@ function SocialBadgeIcon({ label }: { label: string }) {
 
 export default function Footer({ settings }: { settings: SiteSettings }) {
   return (
-    <footer className="bg-[#f4f4ef] text-[#1e2124] px-5 sm:px-10 pt-20 pb-6 overflow-hidden">
-      <div className="max-w-[1360px] mx-auto flex flex-col gap-14">
+    <footer className="bg-[#f4f4ef] text-[#1e2124] px-5 sm:px-10 lg:px-6 pt-20 pb-6 overflow-hidden">
+      <div className="max-w-[1360px] lg:max-w-none mx-auto flex flex-col gap-14">
         {/* Top 4-Column Row (Open on #f4f4ef, NO dark card) */}
         <Reveal className="grid grid-cols-1 lg:grid-cols-12 gap-12">
           {/* Col 1: Giant Condensed Tagline + Copyright */}

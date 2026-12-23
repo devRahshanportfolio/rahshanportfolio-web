@@ -19,6 +19,8 @@ import {
   CheckCircle2,
   AlertCircle,
   Loader2,
+  Eye,
+  EyeOff,
 } from "lucide-react";
 import CloudinaryField from "./CloudinaryField";
 import type {
@@ -57,12 +59,11 @@ interface Inquiry {
 export default function AdminDashboard() {
   const [authLoading, setAuthLoading] = useState(true);
   const [authenticated, setAuthenticated] = useState(false);
-  const [dbConfigured, setDbConfigured] = useState(true);
-  const [cloudinaryConfigured, setCloudinaryConfigured] = useState(true);
 
   // Login state
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [loginError, setLoginError] = useState("");
   const [loggingIn, setLoggingIn] = useState(false);
 
@@ -122,8 +123,6 @@ export default function AdminDashboard() {
       .then((r) => r.json())
       .then((data) => {
         setAuthenticated(Boolean(data.authenticated));
-        setDbConfigured(Boolean(data.dbConfigured));
-        setCloudinaryConfigured(Boolean(data.cloudinaryConfigured));
         if (data.authenticated) {
           loadAllData();
         }
@@ -144,7 +143,6 @@ export default function AdminDashboard() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Login failed");
       setAuthenticated(true);
-      setDbConfigured(Boolean(data.dbConfigured));
       await loadAllData();
     } catch (err) {
       setLoginError(err instanceof Error ? err.message : "Login failed");
@@ -296,10 +294,7 @@ export default function AdminDashboard() {
     return (
       <div className="min-h-screen bg-obsidian text-cream flex items-center justify-center px-4">
         <div className="w-full max-w-md bg-cream text-ink rounded-[24px] p-8 sm:p-10 shadow-2xl flex flex-col gap-6">
-          <div className="flex flex-col gap-2">
-            <span className="font-mono text-xs uppercase tracking-[0.12em] text-teal-deep">
-              RN Content Management
-            </span>
+          <div className="flex flex-col gap-2 text-center">
             <h1 className="heading-display text-4xl font-bold text-ink">
               Admin Login
             </h1>
@@ -313,20 +308,34 @@ export default function AdminDashboard() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@rn-training.com"
+                placeholder="Enter email or username"
                 className="rounded-xl border border-stone-border bg-white px-4 py-3 text-sm focus:outline-none focus:border-cobalt"
               />
             </label>
             <label className="flex flex-col gap-1.5 text-sm font-medium">
               <span>Password</span>
-              <input
-                type="password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                className="rounded-xl border border-stone-border bg-white px-4 py-3 text-sm focus:outline-none focus:border-cobalt"
-              />
+              <div className="relative">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Enter password"
+                  className="w-full rounded-xl border border-stone-border bg-white px-4 py-3 pr-11 text-sm focus:outline-none focus:border-cobalt"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-muted hover:text-ink transition-colors"
+                >
+                  {showPassword ? (
+                    <EyeOff className="w-4 h-4" />
+                  ) : (
+                    <Eye className="w-4 h-4" />
+                  )}
+                </button>
+              </div>
             </label>
 
             {loginError && (
@@ -403,26 +412,6 @@ export default function AdminDashboard() {
             </Link>
           </div>
 
-          {/* Status Badges */}
-          <div className="flex flex-col gap-1.5 text-[11px] font-mono">
-            <div className="flex items-center justify-between px-3 py-1.5 rounded-lg bg-white/5">
-              <span className="text-cream/70">TiDB MySQL</span>
-              <span className={dbConfigured ? "text-emerald-400" : "text-amber-400"}>
-                {dbConfigured ? "CONNECTED" : "ENV NEEDED"}
-              </span>
-            </div>
-            <div className="flex items-center justify-between px-3 py-1.5 rounded-lg bg-white/5">
-              <span className="text-cream/70">Cloudinary</span>
-              <span
-                className={
-                  cloudinaryConfigured ? "text-emerald-400" : "text-amber-400"
-                }
-              >
-                {cloudinaryConfigured ? "READY" : "ENV NEEDED"}
-              </span>
-            </div>
-          </div>
-
           <nav className="flex flex-row lg:flex-col gap-1 overflow-x-auto no-scrollbar">
             {navItems.map((item) => (
               <button
@@ -453,7 +442,7 @@ export default function AdminDashboard() {
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 lg:ml-64 p-5 sm:p-8 lg:p-10 max-w-5xl w-full">
+      <main className="flex-1 lg:ml-64 p-5 sm:p-8 lg:p-10 w-full">
         {toast && (
           <div
             className={`fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-5 py-3.5 rounded-xl shadow-2xl text-sm font-medium ${

@@ -27,6 +27,22 @@ body {
   background-color: var(--bg-cream);
   color: var(--ink-primary);
   overflow-x: hidden;
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+}
+
+/* Prevent iOS Safari auto-zoom on input/select/textarea focus */
+@media (max-width: 767px) {
+  input,
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
 }
 
 /* Condensed Uppercase Display Headings matching trainer-sgs.framer.website */
