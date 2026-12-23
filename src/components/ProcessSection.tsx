@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ProcessStep } from "@/lib/types";
+import Reveal from "@/components/Reveal";
 
 export default function ProcessSection({
   title,
@@ -24,7 +25,7 @@ export default function ProcessSection({
     >
       <div className="max-w-[1360px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
         {/* Left Column: Giant 2-line Heading + Subtitle + Royal Blue CTA */}
-        <div className="lg:col-span-6 flex flex-col items-start gap-6">
+        <Reveal className="lg:col-span-6 flex flex-col items-start gap-6">
           <h2 className="heading-display text-5xl sm:text-6xl lg:text-[64px] font-bold text-[#1e2124] max-w-lg">
             {title}
           </h2>
@@ -35,10 +36,10 @@ export default function ProcessSection({
             <span className="rn-bar" />
             <span>{ctaText}</span>
           </a>
-        </div>
+        </Reveal>
 
         {/* Right Column: Directly on #f4f4ef (NO outer card box) */}
-        <div className="lg:col-span-6 flex flex-col gap-10">
+        <Reveal delay={140} className="lg:col-span-6 flex flex-col gap-10">
           {/* 4 Compact Rounded-Rectangle Tab Pills */}
           <div className="flex flex-wrap items-center gap-2">
             {steps.map((step, idx) => {
@@ -71,7 +72,7 @@ export default function ProcessSection({
               </p>
             </div>
           )}
-        </div>
+        </Reveal>
       </div>
     </section>
   );

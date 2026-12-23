@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { ProgramItem } from "@/lib/types";
+import Reveal from "@/components/Reveal";
 
 export default function ProgramsCarousel({
   title,
@@ -77,7 +78,7 @@ export default function ProgramsCarousel({
     >
       <div className="max-w-[1360px] mx-auto flex flex-col gap-12 sm:gap-16">
         {/* Header Row: Giant 2-line Heading Left + Dark Rounded-Square Arrows Right */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
+        <Reveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
           <h2 className="heading-display text-5xl sm:text-6xl lg:text-[68px] font-bold text-[#f4f4ef] max-w-xl">
             {title}
           </h2>
@@ -99,11 +100,12 @@ export default function ProgramsCarousel({
               <ChevronRight className="w-5 h-5" />
             </button>
           </div>
-        </div>
+        </Reveal>
 
         {/* Continuous Auto-Sliding Borderless Carousel directly on #2f4549 */}
-        <div
-          ref={trackRef}
+        <Reveal delay={140}>
+          <div
+            ref={trackRef}
           onMouseEnter={() => {
             isPausedRef.current = true;
           }}
@@ -157,7 +159,8 @@ export default function ProgramsCarousel({
               </div>
             </Link>
           ))}
-        </div>
+          </div>
+        </Reveal>
       </div>
     </section>
   );

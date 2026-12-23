@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { SiteSettings } from "@/lib/types";
+import Reveal from "@/components/Reveal";
 
 function SocialBadgeIcon({ label }: { label: string }) {
   const key = label.toLowerCase();
@@ -45,7 +46,7 @@ export default function Footer({ settings }: { settings: SiteSettings }) {
     <footer className="bg-[#f4f4ef] text-[#1e2124] px-5 sm:px-10 pt-20 pb-6 overflow-hidden">
       <div className="max-w-[1360px] mx-auto flex flex-col gap-14">
         {/* Top 4-Column Row (Open on #f4f4ef, NO dark card) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
+        <Reveal className="grid grid-cols-1 lg:grid-cols-12 gap-12">
           {/* Col 1: Giant Condensed Tagline + Copyright */}
           <div className="lg:col-span-5 flex flex-col justify-between gap-6">
             <h4 className="heading-display text-3xl sm:text-[36px] font-bold leading-[1.06] max-w-sm text-[#1e2124]">
@@ -120,17 +121,17 @@ export default function Footer({ settings }: { settings: SiteSettings }) {
               </div>
             </div>
           </div>
-        </div>
+        </Reveal>
 
         {/* Massive Edge-to-Edge Dark Charcoal Brand Wordmark */}
-        <div className="pt-4 w-full">
+        <Reveal delay={140} className="pt-4 w-full">
           <Link
             href="/"
             className="block w-full text-center font-display font-bold text-[clamp(4.2rem,20vw,18rem)] leading-[0.82] tracking-[-0.03em] text-[#1e2124] hover:text-[#2f4549] transition-colors uppercase select-none"
           >
             {settings.footer_wordmark || settings.brand_name}
           </Link>
-        </div>
+        </Reveal>
       </div>
     </footer>
   );

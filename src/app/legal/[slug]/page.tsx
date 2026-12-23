@@ -3,6 +3,7 @@ import { getLegalPage, getSiteSettings } from "@/lib/content";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import RichText from "@/components/RichText";
+import Reveal from "@/components/Reveal";
 
 export const dynamic = "force-dynamic";
 
@@ -27,7 +28,7 @@ export default async function LegalDetailPage({
 
       <main className="pt-32 sm:pt-40 pb-20 sm:pb-28 px-4 sm:px-10">
         <div className="max-w-3xl mx-auto flex flex-col gap-8">
-          <div className="flex flex-col gap-4">
+          <Reveal className="flex flex-col gap-4">
             <h1 className="heading-display text-5xl sm:text-6xl font-bold text-ink">
               {page.title}
             </h1>
@@ -41,11 +42,11 @@ export default async function LegalDetailPage({
                 Last Updated: {page.last_updated}
               </p>
             )}
-          </div>
+          </Reveal>
 
-          <div className="bg-white rounded-[24px] border border-stone-border/70 p-7 sm:p-12 shadow-sm">
+          <Reveal delay={120} className="bg-white rounded-[24px] border border-stone-border/70 p-7 sm:p-12 shadow-sm">
             <RichText content={page.content} />
-          </div>
+          </Reveal>
         </div>
       </main>
 
