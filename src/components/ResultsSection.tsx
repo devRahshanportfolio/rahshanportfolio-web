@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { ResultItem } from "@/lib/types";
+import Reveal from "@/components/Reveal";
 
 function BeforeAfterSlider({
   beforeUrl,
@@ -95,7 +96,7 @@ export default function ResultsSection({
               className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center"
             >
               {/* Text Column */}
-              <div
+              <Reveal
                 className={`lg:col-span-6 flex flex-col gap-6 ${
                   isReversed ? "lg:order-2" : "lg:order-1"
                 }`}
@@ -114,10 +115,11 @@ export default function ResultsSection({
                     {item.author_meta}
                   </p>
                 </div>
-              </div>
+              </Reveal>
 
               {/* Near-Square Before/After Slider Column */}
-              <div
+              <Reveal
+                delay={140}
                 className={`lg:col-span-6 ${
                   isReversed ? "lg:order-1" : "lg:order-2"
                 }`}
@@ -127,7 +129,7 @@ export default function ResultsSection({
                   afterUrl={item.after_image_url}
                   alt={item.author_name}
                 />
-              </div>
+              </Reveal>
             </div>
           );
         })}
