@@ -14,6 +14,29 @@ export default function ProgramsCarousel({
   programs: ProgramItem[];
 }) {
   const trackRef = useRef<HTMLDivElement>(null);
+  const animRef = useRef<number>(0);
+
+  function smoothScrollLeft(el: HTMLElement, target: number, duration = 380) {
+    if (animRef.current) cancelAnimationFrame(animRef.current);
+
+    const start = el.scrollLeft;
+    const distance = target - start;
+    if (Math.abs(distance) < 1) return;
+
+    const startTime = performance.now();
+    const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
+
+    const step = (now: number) => {
+      const elapsed = now - startTime;
+      const progress = Math.min(1, elapsed / duration);
+      el.scrollLeft = start + distance * easeOutCubic(progress);
+      if (progress < 1) {
+        animRef.current = requestAnimationFrame(step);
+      }
+    };
+
+    animRef.current = requestAnimationFrame(step);
+  }
 
   function scrollByCard(dir: -1 | 1) {
     const el = trackRef.current;
@@ -21,19 +44,22 @@ export default function ProgramsCarousel({
 
     const firstCard = el.firstElementChild as HTMLElement | null;
     const gap = window.innerWidth < 640 ? 20 : 32;
-    const step = firstCard ? firstCard.offsetWidth + gap : Math.min(440, el.clientWidth * 0.85);
+    const step = firstCard
+      ? firstCard.offsetWidth + gap
+      : Math.min(440, el.clientWidth * 0.85);
     const maxScroll = el.scrollWidth - el.clientWidth;
+    if (maxScroll <= 0) return;
 
+    let target: number;
     if (dir === 1 && el.scrollLeft >= maxScroll - 4) {
-      el.scrollTo({ left: 0, behavior: "smooth" });
+      target = 0;
     } else if (dir === -1 && el.scrollLeft <= 4) {
-      el.scrollTo({ left: maxScroll, behavior: "smooth" });
+      target = maxScroll;
     } else {
-      el.scrollTo({
-        left: Math.max(0, Math.min(maxScroll, el.scrollLeft + dir * step)),
-        behavior: "smooth",
-      });
+      target = Math.max(0, Math.min(maxScroll, el.scrollLeft + dir * step));
     }
+
+    smoothScrollLeft(el, target);
   }
 
   return (

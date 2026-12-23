@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 const NAV_LINKS = [
   { label: "Home", href: "/" },
@@ -17,6 +18,63 @@ const NAV_LINKS = [
 export default function Navbar({ brandName = "RN" }: { brandName?: string }) {
   const [open, setOpen] = useState(false);
   const navRef = useRef<HTMLDivElement>(null);
+  const pathname = usePathname();
+
+  function smoothScrollToY(targetY: number, duration = 750) {
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (prefersReduced) {
+      window.scrollTo(0, targetY);
+      return;
+    }
+
+    const startY = window.scrollY;
+    const distance = targetY - startY;
+    if (Math.abs(distance) < 2) return;
+
+    const startTime = performance.now();
+    const easeInOutCubic = (t: number) =>
+      t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+    const step = (now: number) => {
+      const elapsed = now - startTime;
+      const progress = Math.min(1, elapsed / duration);
+      window.scrollTo(0, startY + distance * easeInOutCubic(progress));
+      if (progress < 1) {
+        requestAnimationFrame(step);
+      }
+    };
+
+    requestAnimationFrame(step);
+  }
+
+  function handleNavClick(
+    e: React.MouseEvent<HTMLAnchorElement>,
+    href: string
+  ) {
+    setOpen(false);
+    if (pathname !== "/") return;
+
+    if (href === "/") {
+      e.preventDefault();
+      window.history.pushState(null, "", "/");
+      smoothScrollToY(0);
+      return;
+    }
+
+    if (href.startsWith("/#")) {
+      const id = href.slice(2);
+      const target = document.getElementById(id);
+      if (target) {
+        e.preventDefault();
+        window.history.pushState(null, "", href);
+        const top = target.getBoundingClientRect().top + window.scrollY;
+        smoothScrollToY(top);
+      }
+    }
+  }
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
@@ -90,7 +148,7 @@ export default function Navbar({ brandName = "RN" }: { brandName?: string }) {
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    onClick={() => setOpen(false)}
+                    onClick={(e) => handleNavClick(e, item.href)}
                     className="block py-2 text-[15px] font-medium tracking-[-0.01em] text-[#a1a1aa] hover:text-white transition-colors"
                   >
                     {item.label}
