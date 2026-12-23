@@ -53,13 +53,13 @@ export default async function HomePage() {
                 className="w-full h-full object-cover object-center"
               />
             )}
-            <div className="absolute inset-0 bg-gradient-to-b from-black/65 via-black/50 to-black/80" />
+            <div className="absolute inset-0 bg-gradient-to-b from-black/75 via-black/60 to-black/85" />
           </div>
 
           <div className="relative z-10 max-w-[1360px] lg:max-w-none w-full mx-auto flex-1 lg:flex-none flex flex-col justify-between min-h-[calc(100svh-7.5rem)] pb-6 sm:min-h-0 sm:pb-0 lg:min-h-[calc(100vh-14.5rem)]">
             {/* Top-Left-Center 2-line Credentials */}
             <Reveal delay={50} className="w-full pt-2 sm:pt-4 pl-[18%] sm:pl-[14%]">
-              <p className="text-[15px] sm:text-[18px] leading-[1.4] text-white/90 max-w-[260px] sm:max-w-[300px]">
+              <p className="font-mono text-[12px] sm:text-[14px] uppercase tracking-[0.06em] leading-[1.55] text-white/90 max-w-[280px] sm:max-w-[360px]">
                 {settings.hero_credentials}
               </p>
             </Reveal>
