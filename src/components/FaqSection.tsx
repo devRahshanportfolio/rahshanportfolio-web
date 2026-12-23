@@ -23,7 +23,7 @@ export default function FaqSection({
   return (
     <section
       id="faq"
-      className="bg-[#f4f4ef] text-[#1e2124] py-24 sm:py-28 px-5 sm:px-10"
+      className="bg-[#f4f4ef] text-[#1e2124] py-24 sm:py-28 px-5 sm:px-10 lg:px-6"
     >
       <div className="max-w-[640px] mx-auto flex flex-col items-center gap-12 sm:gap-14">
         {/* Centered Giant 2-Line Heading */}
