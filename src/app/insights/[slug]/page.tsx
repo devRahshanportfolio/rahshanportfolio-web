@@ -5,6 +5,7 @@ import { getInsightBySlug, getInsights, getSiteSettings } from "@/lib/content";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import RichText from "@/components/RichText";
+import Reveal from "@/components/Reveal";
 
 export const dynamic = "force-dynamic";
 
@@ -40,7 +41,7 @@ export default async function InsightDetailPage({
             <span>Back to Insights</span>
           </Link>
 
-          <div className="flex flex-col gap-6">
+          <Reveal className="flex flex-col gap-6">
             <span className="self-start px-3.5 py-1 rounded-full bg-teal-deep text-cream font-mono text-xs uppercase tracking-[0.08em]">
               {post.category}
             </span>
@@ -54,31 +55,33 @@ export default async function InsightDetailPage({
               <span>•</span>
               <span>{post.read_time}</span>
             </div>
-          </div>
+          </Reveal>
 
           {post.cover_image_url && (
-            <div className="aspect-[16/9] w-full rounded-[24px] overflow-hidden bg-stone-warm shadow-lg">
+            <Reveal delay={100} className="aspect-[16/9] w-full rounded-[24px] overflow-hidden bg-stone-warm shadow-lg">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={post.cover_image_url}
                 alt={post.title}
                 className="w-full h-full object-cover"
               />
-            </div>
+            </Reveal>
           )}
 
-          <div className="bg-white rounded-[24px] border border-stone-border/70 p-7 sm:p-12 shadow-sm">
+          <Reveal delay={160} className="bg-white rounded-[24px] border border-stone-border/70 p-7 sm:p-12 shadow-sm">
             <RichText content={post.content} />
-          </div>
+          </Reveal>
         </article>
 
         {/* Related Insights */}
         {related.length > 0 && (
           <section className="max-w-[1440px] mx-auto mt-24 pt-16 border-t border-stone-border flex flex-col gap-10">
-            <h2 className="heading-display text-4xl sm:text-5xl font-bold text-ink">
-              More Insights
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <Reveal>
+              <h2 className="heading-display text-4xl sm:text-5xl font-bold text-ink">
+                More Insights
+              </h2>
+            </Reveal>
+            <Reveal delay={120} className="grid grid-cols-1 md:grid-cols-3 gap-8">
               {related.map((item) => (
                 <Link
                   key={item.slug}
@@ -101,7 +104,7 @@ export default async function InsightDetailPage({
                   </div>
                 </Link>
               ))}
-            </div>
+            </Reveal>
           </section>
         )}
       </main>

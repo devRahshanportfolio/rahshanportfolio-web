@@ -3,6 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 import { getInsights, getSiteSettings } from "@/lib/content";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import Reveal from "@/components/Reveal";
 
 export const dynamic = "force-dynamic";
 
@@ -36,17 +37,17 @@ export default async function InsightsPage({
       <main className="pt-32 sm:pt-40 pb-20 sm:pb-28 px-4 sm:px-10">
         <div className="max-w-[1440px] mx-auto flex flex-col gap-12 sm:gap-16">
           {/* Header */}
-          <div className="flex flex-col gap-5 max-w-3xl">
+          <Reveal className="flex flex-col gap-5 max-w-3xl">
             <h1 className="heading-display text-5xl sm:text-7xl font-bold text-ink">
               {settings.insights_title}
             </h1>
             <p className="text-base sm:text-xl text-ink-muted leading-relaxed">
               {settings.insights_subtitle}
             </p>
-          </div>
+          </Reveal>
 
           {/* Category Filter Pills */}
-          <div className="flex flex-wrap gap-2.5">
+          <Reveal delay={100} className="flex flex-wrap gap-2.5">
             {categories.map((cat) => {
               const isActive =
                 cat.toLowerCase() === activeCategory.toLowerCase();
@@ -64,10 +65,10 @@ export default async function InsightsPage({
                 </Link>
               );
             })}
-          </div>
+          </Reveal>
 
           {/* Insights Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <Reveal delay={180} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {filtered.map((post) => (
               <Link
                 key={post.slug}
@@ -111,7 +112,7 @@ export default async function InsightsPage({
                 </div>
               </Link>
             ))}
-          </div>
+          </Reveal>
         </div>
       </main>
 

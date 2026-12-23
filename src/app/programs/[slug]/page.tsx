@@ -5,6 +5,7 @@ import { getProgramBySlug, getPrograms, getSiteSettings } from "@/lib/content";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ContactForm from "@/components/ContactForm";
+import Reveal from "@/components/Reveal";
 
 export const dynamic = "force-dynamic";
 
@@ -46,7 +47,7 @@ export default async function ProgramDetailPage({
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
               {/* Left Copy */}
-              <div className="lg:col-span-6 flex flex-col gap-8">
+              <Reveal className="lg:col-span-6 flex flex-col gap-8">
                 <div className="flex flex-col gap-4">
                   <h1 className="heading-display text-5xl sm:text-6xl lg:text-[72px] font-bold text-ink">
                     {program.title}
@@ -121,10 +122,10 @@ export default async function ProgramDetailPage({
                     </span>
                   </a>
                 </div>
-              </div>
+              </Reveal>
 
               {/* Right Cover Image */}
-              <div className="lg:col-span-6">
+              <Reveal delay={140} className="lg:col-span-6">
                 <div className="relative aspect-[4/3] lg:aspect-[4/5] w-full rounded-[24px] overflow-hidden bg-stone-warm shadow-xl">
                   {program.image_url && (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -135,7 +136,7 @@ export default async function ProgramDetailPage({
                     />
                   )}
                 </div>
-              </div>
+              </Reveal>
             </div>
           </div>
         </section>
@@ -144,12 +145,12 @@ export default async function ProgramDetailPage({
         {program.result_quote && (
           <section className="bg-teal-deep text-cream py-20 px-4 sm:px-10">
             <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-              <div className="lg:col-span-4">
+              <Reveal className="lg:col-span-4">
                 <h2 className="heading-display text-4xl sm:text-6xl font-bold text-cream">
                   Results
                 </h2>
-              </div>
-              <div className="lg:col-span-8 bg-white/5 border border-white/10 rounded-[24px] p-8 sm:p-12 flex flex-col gap-6">
+              </Reveal>
+              <Reveal delay={140} className="lg:col-span-8 bg-white/5 border border-white/10 rounded-[24px] p-8 sm:p-12 flex flex-col gap-6">
                 <Quote className="w-8 h-8 text-cream/40" />
                 <p className="text-xl sm:text-2xl italic leading-relaxed text-cream">
                   &ldquo;{program.result_quote}&rdquo;
@@ -162,7 +163,7 @@ export default async function ProgramDetailPage({
                     {program.result_meta}
                   </p>
                 </div>
-              </div>
+              </Reveal>
             </div>
           </section>
         )}
@@ -173,7 +174,7 @@ export default async function ProgramDetailPage({
           className="bg-cream text-ink py-20 sm:py-28 px-4 sm:px-10"
         >
           <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-            <div className="lg:col-span-5 flex flex-col gap-4">
+            <Reveal className="lg:col-span-5 flex flex-col gap-4">
               <h2 className="heading-display text-4xl sm:text-6xl font-bold text-ink">
                 Ready to Begin?
               </h2>
@@ -182,8 +183,8 @@ export default async function ProgramDetailPage({
                 you are, where you want to be, and how {program.title} fits your
                 goals.
               </p>
-            </div>
-            <div className="lg:col-span-7">
+            </Reveal>
+            <Reveal delay={140} className="lg:col-span-7">
               <ContactForm
                 defaultProgram={program.title}
                 programOptions={allPrograms.map((p) => p.title)}
@@ -191,7 +192,7 @@ export default async function ProgramDetailPage({
                 note={settings.contact_note}
                 darkNote
               />
-            </div>
+            </Reveal>
           </div>
         </section>
 
@@ -199,7 +200,7 @@ export default async function ProgramDetailPage({
         {otherPrograms.length > 0 && (
           <section className="bg-cream text-ink py-16 px-4 sm:px-10 border-t border-stone-border">
             <div className="max-w-[1440px] mx-auto flex flex-col gap-10">
-              <div className="flex items-end justify-between gap-4">
+              <Reveal className="flex items-end justify-between gap-4">
                 <h2 className="heading-display text-4xl sm:text-5xl font-bold text-ink">
                   Other programs
                 </h2>
@@ -209,8 +210,8 @@ export default async function ProgramDetailPage({
                 >
                   Explore All
                 </Link>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              </Reveal>
+              <Reveal delay={120} className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 {otherPrograms.map((p) => (
                   <Link
                     key={p.slug}
@@ -243,7 +244,7 @@ export default async function ProgramDetailPage({
                     </div>
                   </Link>
                 ))}
-              </div>
+              </Reveal>
             </div>
           </section>
         )}
