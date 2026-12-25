@@ -12,18 +12,18 @@ export async function generateMetadata(): Promise<Metadata> {
       title,
       description: settings.hero_description || "",
       icons: {
-        icon: "/favicon.png?v=4",
-        shortcut: "/favicon.png?v=4",
-        apple: "/favicon.png?v=4",
+        icon: "/favicon.png?v=5",
+        shortcut: "/favicon.png?v=5",
+        apple: "/favicon.png?v=5",
       },
     };
   } catch {
     return {
       title: "RN",
       icons: {
-        icon: "/favicon.png?v=4",
-        shortcut: "/favicon.png?v=4",
-        apple: "/favicon.png?v=4",
+        icon: "/favicon.png?v=5",
+        shortcut: "/favicon.png?v=5",
+        apple: "/favicon.png?v=5",
       },
     };
   }
