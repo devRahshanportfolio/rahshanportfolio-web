@@ -57,37 +57,37 @@ export default async function HomePage() {
           </div>
 
           <div className="relative z-10 max-w-[1360px] lg:max-w-none w-full mx-auto flex-1 lg:flex-none flex flex-col justify-between min-h-[calc(100svh-7.5rem)] pb-6 sm:min-h-0 sm:pb-0 lg:min-h-[calc(100vh-14.5rem)]">
-            {/* Top-Left-Center 2-line Credentials */}
-            <Reveal delay={50} className="w-full pt-2 sm:pt-4 pl-[18%] sm:pl-[14%]">
-              <p className="font-mono text-[12px] sm:text-[14px] uppercase tracking-[0.06em] leading-[1.55] text-white/90 max-w-[280px] sm:max-w-[360px]">
+            {/* Top-Right Credentials on mobile, original Top-Left-Center on desktop */}
+            <Reveal delay={50} className="w-full pt-2 sm:pt-4 flex justify-end lg:justify-start lg:pl-[14%]">
+              <p className="font-mono text-[12px] sm:text-[14px] uppercase tracking-[0.06em] leading-[1.55] text-white/90 text-right lg:text-left max-w-[260px] sm:max-w-[360px]">
                 {settings.hero_credentials}
               </p>
             </Reveal>
 
             {/* Middle 3-Column Horizontal Band */}
-            <div className="w-full flex-1 lg:flex-none lg:mt-auto pt-10 pb-2 sm:py-12 lg:pt-0 lg:pb-10 flex flex-col justify-between lg:grid lg:grid-cols-12 gap-8 sm:gap-10 lg:items-end">
-              <div className="flex flex-col gap-3 lg:contents">
-                {/* Left: Small tagline + Bold Condensed 2-line Subheading */}
-                <Reveal delay={120} className="lg:col-span-5 flex flex-col gap-1.5 sm:gap-2 max-w-[78%] sm:max-w-none lg:pb-1">
-                  <p className="text-[15px] sm:text-[18px] font-medium text-white/90">
-                    {settings.hero_title}
-                  </p>
-                  <h4 className="heading-display text-[30px] sm:text-[38px] font-bold text-white leading-[1.02] max-w-sm">
-                    {settings.hero_subtitle}
-                  </h4>
-                </Reveal>
-
-                {/* Center: Stacked ©20 / 26 */}
-                <Reveal delay={200} className="lg:col-span-2 flex justify-end lg:justify-center select-none -mt-2 sm:mt-0">
+            <div className="w-full flex-1 lg:flex-none lg:mt-auto pt-8 pb-2 sm:py-12 lg:pt-0 lg:pb-10 flex flex-col justify-between lg:grid lg:grid-cols-12 gap-8 sm:gap-10 lg:items-end">
+              <div className="flex flex-col gap-6 lg:contents my-auto lg:my-0">
+                {/* Stacked ©20 / 26 (above Personal Coach on mobile, center column on desktop) */}
+                <Reveal delay={200} className="order-1 lg:order-2 lg:col-span-2 flex justify-end lg:justify-center select-none">
                   <div className="heading-display text-[40px] sm:text-[68px] font-bold leading-[0.88] text-white text-right">
                     <div>©{settings.hero_year_top}</div>
                     <div>{settings.hero_year_bottom}</div>
                   </div>
                 </Reveal>
+
+                {/* Tagline + Personal Coach (left corner beneath ©2026 on mobile, original left column on desktop) */}
+                <Reveal delay={120} className="order-2 lg:order-1 lg:col-span-5 flex flex-col items-start text-left gap-1.5 sm:gap-2 mt-10 sm:mt-12 lg:mt-0 lg:pb-1">
+                  <p className="text-[15px] sm:text-[18px] font-medium text-white/90">
+                    {settings.hero_title}
+                  </p>
+                  <h4 className="heading-display text-[32px] sm:text-[38px] font-bold text-white leading-[1.02] max-w-sm">
+                    {settings.hero_subtitle}
+                  </h4>
+                </Reveal>
               </div>
 
               {/* Right: 3-line description + Royal Blue Left-Bar CTA */}
-              <Reveal delay={280} className="lg:col-span-5 flex flex-col items-start lg:justify-self-end gap-5 sm:gap-6 mt-auto lg:mt-0 lg:self-start">
+              <Reveal delay={280} className="lg:order-3 lg:col-span-5 flex flex-col items-start lg:justify-self-end gap-5 sm:gap-6 mt-auto lg:mt-0 lg:self-start">
                 <p className="text-[15px] sm:text-[16px] font-medium text-white/90 leading-[1.5] max-w-[340px]">
                   {settings.hero_description}
                 </p>
