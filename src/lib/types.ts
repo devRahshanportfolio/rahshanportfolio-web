@@ -11,6 +11,7 @@ export interface SiteSettings {
   hero_description: string;
   hero_cta_text: string;
   hero_video_url: string;
+  hero_mobile_video_url: string;
   hero_poster_url: string;
   ticker_items: string[];
   stats_rating: string;
@@ -140,6 +141,7 @@ export const EMPTY_SITE_SETTINGS: SiteSettings = {
   hero_description: "",
   hero_cta_text: "",
   hero_video_url: "",
+  hero_mobile_video_url: "",
   hero_poster_url: "",
   ticker_items: [],
   stats_rating: "",
