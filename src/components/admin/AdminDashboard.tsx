@@ -21,6 +21,7 @@ import {
   Loader2,
   Eye,
   EyeOff,
+  Star,
 } from "lucide-react";
 import CloudinaryField from "./CloudinaryField";
 import type {
@@ -36,6 +37,7 @@ import type {
 
 type TabId =
   | "site"
+  | "stats_quote"
   | "coach"
   | "programs"
   | "benefits_process"
@@ -366,6 +368,7 @@ export default function AdminDashboard() {
 
   const navItems: { id: TabId; label: string; icon: React.ReactNode }[] = [
     { id: "site", label: "Site & Hero", icon: <LayoutDashboard className="w-4 h-4" /> },
+    { id: "stats_quote", label: "Stats & Quote", icon: <Star className="w-4 h-4" /> },
     { id: "coach", label: "Coach / About", icon: <User className="w-4 h-4" /> },
     { id: "programs", label: "Programs", icon: <Dumbbell className="w-4 h-4" /> },
     {
@@ -559,11 +562,28 @@ export default function AdminDashboard() {
                 }
               />
             </div>
+          </div>
+        )}
+
+        {/* TAB: STATS & FEATURED QUOTE */}
+        {tab === "stats_quote" && settings && (
+          <div className="flex flex-col gap-6">
+            <div className="flex items-center justify-between gap-4">
+              <h2 className="heading-display text-3xl sm:text-4xl font-bold">
+                Stats &amp; Featured Quote
+              </h2>
+              <button
+                type="button"
+                onClick={saveSettings}
+                disabled={saving}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-obsidian text-cream text-sm font-medium hover:bg-teal-deep disabled:opacity-60"
+              >
+                <Save className="w-4 h-4" />
+                <span>{saving ? "Saving..." : "Save Changes"}</span>
+              </button>
+            </div>
 
             <div className="bg-white rounded-2xl border border-stone-border p-6 flex flex-col gap-5">
-              <h3 className="font-semibold text-lg border-b border-stone-border pb-3">
-                Stats &amp; Featured Quote
-              </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <TextField
                   label="Rating Number (e.g. 4.9)"
@@ -578,14 +598,14 @@ export default function AdminDashboard() {
                   onChange={(v) => setSettings({ ...settings, stats_label: v })}
                 />
                 <TextField
-                  label="Featured Author Name"
+                  label="Client Name"
                   value={settings.featured_author}
                   onChange={(v) =>
                     setSettings({ ...settings, featured_author: v })
                   }
                 />
                 <TextField
-                  label="Featured Author Meta"
+                  label="Client Details / Meta"
                   value={settings.featured_meta}
                   onChange={(v) =>
                     setSettings({ ...settings, featured_meta: v })
@@ -593,14 +613,15 @@ export default function AdminDashboard() {
                 />
               </div>
               <TextAreaField
-                label="Featured Quote"
+                label="Featured Client Quote"
+                rows={4}
                 value={settings.featured_quote}
                 onChange={(v) =>
                   setSettings({ ...settings, featured_quote: v })
                 }
               />
               <CloudinaryField
-                label="Featured Author Avatar"
+                label="Client Avatar Photo"
                 value={settings.featured_avatar_url}
                 onChange={(v) =>
                   setSettings({ ...settings, featured_avatar_url: v })
