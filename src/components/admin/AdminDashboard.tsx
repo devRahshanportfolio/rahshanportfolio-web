@@ -533,11 +533,19 @@ export default function AdminDashboard() {
                 }
               />
               <CloudinaryField
-                label="Hero Background Video (MP4)"
+                label="Hero Background Video (Desktop MP4)"
                 value={settings.hero_video_url}
                 accept="video/*"
                 onChange={(v) =>
                   setSettings({ ...settings, hero_video_url: v })
+                }
+              />
+              <CloudinaryField
+                label="Mobile Hero Video (MP4 — optional, falls back to desktop video)"
+                value={settings.hero_mobile_video_url || ""}
+                accept="video/*"
+                onChange={(v) =>
+                  setSettings({ ...settings, hero_mobile_video_url: v })
                 }
               />
               <CloudinaryField

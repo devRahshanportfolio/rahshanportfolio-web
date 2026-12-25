@@ -33,18 +33,35 @@ export default async function HomePage() {
           id="top"
           className="relative min-h-screen w-full flex flex-col justify-between bg-[#111315] text-white px-5 sm:px-10 lg:px-6 pt-28 sm:pt-32 lg:pt-28 pb-4 sm:pb-6 lg:pb-7 overflow-hidden"
         >
-          {/* Full-bleed Moody Gym Video / Poster */}
+          {/* Full-bleed Moody Gym Video / Poster (supports optional Mobile Hero Video) */}
           <div className="absolute inset-0 z-0">
-            {settings.hero_video_url ? (
-              <video
-                src={settings.hero_video_url}
-                poster={settings.hero_poster_url}
-                autoPlay
-                loop
-                muted
-                playsInline
-                className="w-full h-full object-cover object-center"
-              />
+            {settings.hero_video_url || settings.hero_mobile_video_url ? (
+              <>
+                {settings.hero_mobile_video_url && (
+                  <video
+                    src={settings.hero_mobile_video_url}
+                    poster={settings.hero_poster_url}
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                    className="block md:hidden w-full h-full object-cover object-center"
+                  />
+                )}
+                {settings.hero_video_url && (
+                  <video
+                    src={settings.hero_video_url}
+                    poster={settings.hero_poster_url}
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                    className={`${
+                      settings.hero_mobile_video_url ? "hidden md:block" : "block"
+                    } w-full h-full object-cover object-center`}
+                  />
+                )}
+              </>
             ) : (
               // eslint-disable-next-line @next/next/no-img-element
               <img
