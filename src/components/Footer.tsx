@@ -77,9 +77,6 @@ export default function Footer({ settings }: { settings: SiteSettings }) {
                 <Link href="/#process" className="hover:text-[#2563eb] transition-colors">
                   Process
                 </Link>
-                <Link href="/insights" className="hover:text-[#2563eb] transition-colors">
-                  Insights
-                </Link>
               </div>
             </div>
 

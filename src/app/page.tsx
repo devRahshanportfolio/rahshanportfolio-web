@@ -205,15 +205,15 @@ export default async function HomePage() {
           className="bg-[#f4f4ef] text-[#1e2124] pt-6 pb-16 sm:pb-28 px-5 sm:px-10 lg:px-6"
         >
           <div className="max-w-[1360px] lg:max-w-none mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-            {/* Left: Portrait Photo */}
+            {/* Left: Portrait Photo Card (matching Programs card design) */}
             <Reveal className="lg:col-span-6">
-              <div className="relative aspect-square lg:aspect-[5/4] w-full rounded-[16px] overflow-hidden bg-[#e6e0db]">
+              <div className="relative aspect-square w-full rounded-[14px] overflow-hidden bg-[#1e2124]/40 shadow-sm">
                 {settings.coach_image_url && (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={settings.coach_image_url}
                     alt={settings.coach_name}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover object-center"
                   />
                 )}
               </div>
@@ -357,8 +357,13 @@ export default async function HomePage() {
           steps={processSteps}
         />
 
-        {/* 8. RESULTS (#results — Stacked Alternating Zigzag on #2f4549) */}
-        <ResultsSection title={settings.results_title} results={results} />
+        {/* 8. RESULTS (#results — Show 2 on Homepage + View More button) */}
+        <ResultsSection
+          title={settings.results_title}
+          results={results}
+          limit={2}
+          showViewMore
+        />
 
         {/* 9. FAQ (#faq — Centered White Cards + Pale Ice-Blue Button) */}
         <FaqSection

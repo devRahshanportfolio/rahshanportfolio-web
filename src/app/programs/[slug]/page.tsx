@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Quote } from "lucide-react";
-import { getProgramBySlug, getPrograms, getSiteSettings } from "@/lib/content";
+import { getProgramBySlug, getPrograms, getResults, getSiteSettings } from "@/lib/content";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ContactForm from "@/components/ContactForm";
@@ -15,10 +15,11 @@ export default async function ProgramDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const [settings, program, allPrograms] = await Promise.all([
+  const [settings, program, allPrograms, results] = await Promise.all([
     getSiteSettings(),
     getProgramBySlug(slug),
     getPrograms(),
+    getResults(),
   ]);
 
   if (!program) {
@@ -92,9 +93,11 @@ export default async function ProgramDetailPage({
                 {/* What's Included */}
                 {program.included_items.length > 0 && (
                   <div className="flex flex-col gap-4 pt-2">
-                    <h5 className="font-mono text-xs uppercase tracking-[0.12em] text-ink-muted">
-                      What&apos;s included
-                    </h5>
+                    {program.included_heading && (
+                      <h5 className="font-mono text-xs uppercase tracking-[0.12em] text-ink-muted">
+                        {program.included_heading}
+                      </h5>
+                    )}
                     <ul className="flex flex-col gap-3">
                       {program.included_items.map((item, i) => (
                         <li
@@ -111,28 +114,30 @@ export default async function ProgramDetailPage({
                   </div>
                 )}
 
-                <div className="pt-2">
-                  <a
-                    href="#ready-to-begin"
-                    className="rn-pill-btn bg-obsidian text-cream hover:bg-teal-deep"
-                  >
-                    <span>Book a Free Intro Call</span>
-                    <span className="rn-pill-circle bg-cream text-obsidian">
-                      <ArrowRight className="w-4 h-4" />
-                    </span>
-                  </a>
-                </div>
+                {program.cta_button_text && (
+                  <div className="pt-2">
+                    <a
+                      href="#ready-to-begin"
+                      className="rn-pill-btn bg-obsidian text-cream hover:bg-teal-deep"
+                    >
+                      <span>{program.cta_button_text}</span>
+                      <span className="rn-pill-circle bg-cream text-obsidian">
+                        <ArrowRight className="w-4 h-4" />
+                      </span>
+                    </a>
+                  </div>
+                )}
               </Reveal>
 
-              {/* Right Cover Image */}
-              <Reveal delay={140} className="lg:col-span-6">
-                <div className="relative aspect-[4/3] lg:aspect-[4/5] w-full rounded-[24px] overflow-hidden bg-stone-warm shadow-xl">
+              {/* Right Cover Image (Screen-Height) */}
+              <Reveal delay={140} className="lg:col-span-6 lg:sticky lg:top-24">
+                <div className="relative h-[75vh] lg:h-[calc(100vh-8rem)] w-full rounded-[24px] overflow-hidden bg-stone-warm shadow-xl">
                   {program.image_url && (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={program.image_url}
                       alt={program.title}
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-cover object-center"
                     />
                   )}
                 </div>
@@ -141,29 +146,41 @@ export default async function ProgramDetailPage({
           </div>
         </section>
 
-        {/* Program Client Result Highlight */}
-        {program.result_quote && (
+        {/* Client Testimonials pulled directly from Admin -> Results (rn_results) */}
+        {results.length > 0 && (
           <section className="bg-teal-deep text-cream py-20 px-4 sm:px-10">
-            <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-              <Reveal className="lg:col-span-4">
-                <h2 className="heading-display text-4xl sm:text-6xl font-bold text-cream">
-                  Results
-                </h2>
+            <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+              <Reveal className="lg:col-span-4 flex flex-col gap-4">
+                {(program.results_heading || settings.results_title) && (
+                  <h2 className="heading-display text-4xl sm:text-6xl font-bold text-cream">
+                    {program.results_heading || settings.results_title}
+                  </h2>
+                )}
               </Reveal>
-              <Reveal delay={140} className="lg:col-span-8 bg-white/5 border border-white/10 rounded-[24px] p-8 sm:p-12 flex flex-col gap-6">
-                <Quote className="w-8 h-8 text-cream/40" />
-                <p className="text-xl sm:text-2xl italic leading-relaxed text-cream">
-                  &ldquo;{program.result_quote}&rdquo;
-                </p>
-                <div className="pt-4 border-t border-white/10">
-                  <p className="font-semibold text-lg text-white">
-                    {program.result_author}
-                  </p>
-                  <p className="font-mono text-xs uppercase tracking-[0.08em] text-cream/65">
-                    {program.result_meta}
-                  </p>
-                </div>
-              </Reveal>
+              <div className="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-6">
+                {results.map((item, idx) => (
+                  <Reveal
+                    key={item.id || idx}
+                    delay={idx * 100}
+                    className="bg-white/5 border border-white/10 rounded-[24px] p-7 sm:p-9 flex flex-col justify-between gap-6"
+                  >
+                    <div className="flex flex-col gap-5">
+                      <Quote className="w-7 h-7 text-cream/40" />
+                      <p className="text-lg sm:text-xl italic leading-relaxed text-cream">
+                        &ldquo;{item.quote}&rdquo;
+                      </p>
+                    </div>
+                    <div className="pt-4 border-t border-white/10">
+                      <p className="font-semibold text-base text-white">
+                        {item.author_name}
+                      </p>
+                      <p className="font-mono text-xs uppercase tracking-[0.08em] text-cream/65 mt-0.5">
+                        {item.author_meta}
+                      </p>
+                    </div>
+                  </Reveal>
+                ))}
+              </div>
             </div>
           </section>
         )}
@@ -175,14 +192,16 @@ export default async function ProgramDetailPage({
         >
           <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
             <Reveal className="lg:col-span-5 flex flex-col gap-4">
-              <h2 className="heading-display text-4xl sm:text-6xl font-bold text-ink">
-                Ready to Begin?
-              </h2>
-              <p className="text-base sm:text-lg text-ink-muted leading-relaxed">
-                Book a free 20-minute strategy call. We&apos;ll talk about where
-                you are, where you want to be, and how {program.title} fits your
-                goals.
-              </p>
+              {program.ready_heading && (
+                <h2 className="heading-display text-4xl sm:text-6xl font-bold text-ink">
+                  {program.ready_heading}
+                </h2>
+              )}
+              {program.ready_subtitle && (
+                <p className="text-base sm:text-lg text-ink-muted leading-relaxed">
+                  {program.ready_subtitle}
+                </p>
+              )}
             </Reveal>
             <Reveal delay={140} className="lg:col-span-7">
               <ContactForm
@@ -201,9 +220,11 @@ export default async function ProgramDetailPage({
           <section className="bg-cream text-ink py-16 px-4 sm:px-10 border-t border-stone-border">
             <div className="max-w-[1440px] mx-auto flex flex-col gap-10">
               <Reveal className="flex items-end justify-between gap-4">
-                <h2 className="heading-display text-4xl sm:text-5xl font-bold text-ink">
-                  Other programs
-                </h2>
+                {program.other_programs_heading && (
+                  <h2 className="heading-display text-4xl sm:text-5xl font-bold text-ink">
+                    {program.other_programs_heading}
+                  </h2>
+                )}
                 <Link
                   href="/#programs"
                   className="font-mono text-xs uppercase tracking-[0.1em] text-ink hover:text-teal-deep underline underline-offset-4"
