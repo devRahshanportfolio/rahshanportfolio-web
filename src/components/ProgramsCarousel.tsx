@@ -120,14 +120,14 @@ export default function ProgramsCarousel({
                 </div>
               </div>
 
-              {/* Bottom Landscape Image with White Rounded-Rect Arrow Button in Bottom-Right */}
-              <div className="relative aspect-[3/2] w-full rounded-[14px] overflow-hidden bg-[#1e2124]/40">
+              {/* Bottom Image with White Rounded-Rect Arrow Button in Bottom-Right */}
+              <div className="relative aspect-square w-full rounded-[14px] overflow-hidden bg-[#1e2124]/40">
                 {program.image_url ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={program.image_url}
                     alt={program.title}
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
                   />
                 ) : (
                   <div className="w-full h-full bg-[#1e2124]/40" />

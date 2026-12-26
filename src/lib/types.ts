@@ -34,6 +34,9 @@ export interface SiteSettings {
   process_subtitle: string;
   process_cta_text: string;
   results_title: string;
+  results_page_subtitle: string;
+  results_cta_title: string;
+  results_cta_subtitle: string;
   faq_title: string;
   faq_cta_title: string;
   faq_cta_label: string;
@@ -65,9 +68,15 @@ export interface ProgramItem {
   overview: string;
   availability_note: string;
   included_items: string[];
+  included_heading: string;
+  cta_button_text: string;
+  results_heading: string;
   result_quote: string;
   result_author: string;
   result_meta: string;
+  ready_heading: string;
+  ready_subtitle: string;
+  other_programs_heading: string;
   sort_order: number;
 }
 
@@ -96,6 +105,8 @@ export interface ResultItem {
   author_meta: string;
   before_image_url: string;
   after_image_url: string;
+  before_position?: number;
+  after_position?: number;
   sort_order: number;
 }
 
@@ -164,6 +175,9 @@ export const EMPTY_SITE_SETTINGS: SiteSettings = {
   process_subtitle: "",
   process_cta_text: "",
   results_title: "",
+  results_page_subtitle: "",
+  results_cta_title: "",
+  results_cta_subtitle: "",
   faq_title: "",
   faq_cta_title: "",
   faq_cta_label: "",
