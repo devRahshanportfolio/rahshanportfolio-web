@@ -68,13 +68,15 @@ export async function PUT(req: NextRequest) {
       for (let idx = 0; idx < items.length; idx++) {
         const r = items[idx];
         await pool.query(
-          "INSERT INTO rn_results (quote, author_name, author_meta, before_image_url, after_image_url, sort_order) VALUES (?, ?, ?, ?, ?, ?)",
+          "INSERT INTO rn_results (quote, author_name, author_meta, before_image_url, after_image_url, before_position, after_position, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
           [
             r.quote,
             r.author_name,
             r.author_meta,
             r.before_image_url || "",
             r.after_image_url || "",
+            r.before_position != null ? Number(r.before_position) : 20,
+            r.after_position != null ? Number(r.after_position) : 20,
             idx + 1,
           ]
         );
@@ -104,6 +106,7 @@ export async function PUT(req: NextRequest) {
     }
 
     revalidatePath("/");
+    revalidatePath("/results");
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error("Update section error:", error);

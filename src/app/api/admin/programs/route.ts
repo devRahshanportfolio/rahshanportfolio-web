@@ -23,8 +23,8 @@ export async function POST(req: NextRequest) {
     await ensureSchema();
     const pool = getPool();
     await pool.query(
-      `INSERT INTO rn_programs (slug, title, short_description, level, duration, tags, image_url, overview, availability_note, included_items, result_quote, result_author, result_meta, sort_order)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO rn_programs (slug, title, short_description, level, duration, tags, image_url, overview, availability_note, included_items, included_heading, cta_button_text, results_heading, result_quote, result_author, result_meta, ready_heading, ready_subtitle, other_programs_heading, sort_order)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         p.slug,
         p.title,
@@ -36,9 +36,15 @@ export async function POST(req: NextRequest) {
         p.overview || "",
         p.availability_note || "",
         JSON.stringify(Array.isArray(p.included_items) ? p.included_items : []),
+        p.included_heading || "",
+        p.cta_button_text || "",
+        p.results_heading || "",
         p.result_quote || "",
         p.result_author || "",
         p.result_meta || "",
+        p.ready_heading || "",
+        p.ready_subtitle || "",
+        p.other_programs_heading || "",
         Number(p.sort_order || 0),
       ]
     );
@@ -63,7 +69,7 @@ export async function PUT(req: NextRequest) {
     await ensureSchema();
     const pool = getPool();
     await pool.query(
-      `UPDATE rn_programs SET slug=?, title=?, short_description=?, level=?, duration=?, tags=?, image_url=?, overview=?, availability_note=?, included_items=?, result_quote=?, result_author=?, result_meta=?, sort_order=? WHERE id=?`,
+      `UPDATE rn_programs SET slug=?, title=?, short_description=?, level=?, duration=?, tags=?, image_url=?, overview=?, availability_note=?, included_items=?, included_heading=?, cta_button_text=?, results_heading=?, result_quote=?, result_author=?, result_meta=?, ready_heading=?, ready_subtitle=?, other_programs_heading=?, sort_order=? WHERE id=?`,
       [
         p.slug,
         p.title,
@@ -75,9 +81,15 @@ export async function PUT(req: NextRequest) {
         p.overview || "",
         p.availability_note || "",
         JSON.stringify(Array.isArray(p.included_items) ? p.included_items : []),
+        p.included_heading || "",
+        p.cta_button_text || "",
+        p.results_heading || "",
         p.result_quote || "",
         p.result_author || "",
         p.result_meta || "",
+        p.ready_heading || "",
+        p.ready_subtitle || "",
+        p.other_programs_heading || "",
         Number(p.sort_order || 0),
         Number(p.id),
       ]

@@ -378,7 +378,6 @@ export default function AdminDashboard() {
     },
     { id: "results", label: "Results", icon: <Award className="w-4 h-4" /> },
     { id: "faqs", label: "FAQs", icon: <HelpCircle className="w-4 h-4" /> },
-    { id: "insights", label: "Insights", icon: <FileText className="w-4 h-4" /> },
     {
       id: "contact_legal",
       label: "Contact & Legal",
@@ -734,9 +733,15 @@ export default function AdminDashboard() {
                     overview: "",
                     availability_note: "",
                     included_items: [],
+                    included_heading: "What's included",
+                    cta_button_text: "Book a Free Intro Call",
+                    results_heading: "Results",
                     result_quote: "",
                     result_author: "",
                     result_meta: "",
+                    ready_heading: "Ready to Begin?",
+                    ready_subtitle: "",
+                    other_programs_heading: "Other programs",
                     sort_order: programs.length + 1,
                   })
                 }
@@ -835,6 +840,28 @@ export default function AdminDashboard() {
                     })
                   }
                 />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <TextField
+                    label="Included Section Heading"
+                    value={editingProgram.included_heading || ""}
+                    onChange={(v) =>
+                      setEditingProgram({
+                        ...editingProgram,
+                        included_heading: v,
+                      })
+                    }
+                  />
+                  <TextField
+                    label="CTA Button Text"
+                    value={editingProgram.cta_button_text || ""}
+                    onChange={(v) =>
+                      setEditingProgram({
+                        ...editingProgram,
+                        cta_button_text: v,
+                      })
+                    }
+                  />
+                </div>
                 <TextAreaField
                   label="What's Included (one item per line)"
                   rows={5}
@@ -856,26 +883,64 @@ export default function AdminDashboard() {
                     setEditingProgram({ ...editingProgram, image_url: v })
                   }
                 />
-                <TextAreaField
-                  label="Client Result Quote"
-                  value={editingProgram.result_quote}
-                  onChange={(v) =>
-                    setEditingProgram({ ...editingProgram, result_quote: v })
-                  }
-                />
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+                <div className="pt-4 border-t border-stone-border flex flex-col gap-3">
+                  <h4 className="font-mono text-xs uppercase tracking-[0.1em] text-teal-deep">
+                    Program Inside Page — Results Section
+                  </h4>
                   <TextField
-                    label="Client Name"
-                    value={editingProgram.result_author}
+                    label="Results Section Heading"
+                    value={editingProgram.results_heading || ""}
                     onChange={(v) =>
-                      setEditingProgram({ ...editingProgram, result_author: v })
+                      setEditingProgram({
+                        ...editingProgram,
+                        results_heading: v,
+                      })
                     }
                   />
-                  <TextField
-                    label="Client Result Meta"
-                    value={editingProgram.result_meta}
+                  <p className="text-xs text-ink-muted">
+                    Client testimonials &amp; names shown in this section are
+                    automatically pulled from the{" "}
+                    <strong className="text-ink">Results</strong> tab in the
+                    sidebar.
+                  </p>
+                </div>
+
+                <div className="pt-4 border-t border-stone-border flex flex-col gap-4">
+                  <h4 className="font-mono text-xs uppercase tracking-[0.1em] text-teal-deep">
+                    Program Inside Page — Inquiry &amp; Other Programs Headings
+                  </h4>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <TextField
+                      label="Inquiry Section Heading"
+                      value={editingProgram.ready_heading || ""}
+                      onChange={(v) =>
+                        setEditingProgram({
+                          ...editingProgram,
+                          ready_heading: v,
+                        })
+                      }
+                    />
+                    <TextField
+                      label="Other Programs Heading"
+                      value={editingProgram.other_programs_heading || ""}
+                      onChange={(v) =>
+                        setEditingProgram({
+                          ...editingProgram,
+                          other_programs_heading: v,
+                        })
+                      }
+                    />
+                  </div>
+                  <TextAreaField
+                    label="Inquiry Section Subtitle"
+                    rows={2}
+                    value={editingProgram.ready_subtitle || ""}
                     onChange={(v) =>
-                      setEditingProgram({ ...editingProgram, result_meta: v })
+                      setEditingProgram({
+                        ...editingProgram,
+                        ready_subtitle: v,
+                      })
                     }
                   />
                 </div>
@@ -1103,6 +1168,8 @@ export default function AdminDashboard() {
                         author_meta: "",
                         before_image_url: "",
                         after_image_url: "",
+                        before_position: 20,
+                        after_position: 20,
                         sort_order: results.length + 1,
                       },
                     ])
@@ -1123,6 +1190,58 @@ export default function AdminDashboard() {
                 </button>
               </div>
             </div>
+
+            {/* Results Page Headings & CTA Texts */}
+            {settings && (
+              <div className="bg-white rounded-2xl border border-stone-border p-6 flex flex-col gap-4">
+                <div className="flex items-center justify-between border-b border-stone-border pb-3">
+                  <h3 className="font-semibold text-base">
+                    Results Section &amp; /results Page Texts
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={saveSettings}
+                    disabled={saving}
+                    className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-obsidian text-cream text-xs font-medium hover:bg-teal-deep"
+                  >
+                    <Save className="w-3.5 h-3.5" />
+                    <span>Save Texts</span>
+                  </button>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <TextField
+                    label="Results Heading"
+                    value={settings.results_title}
+                    onChange={(v) =>
+                      setSettings({ ...settings, results_title: v })
+                    }
+                  />
+                  <TextField
+                    label="/results Bottom CTA Heading"
+                    value={settings.results_cta_title || ""}
+                    onChange={(v) =>
+                      setSettings({ ...settings, results_cta_title: v })
+                    }
+                  />
+                </div>
+                <TextAreaField
+                  label="/results Page Subtitle"
+                  rows={2}
+                  value={settings.results_page_subtitle || ""}
+                  onChange={(v) =>
+                    setSettings({ ...settings, results_page_subtitle: v })
+                  }
+                />
+                <TextAreaField
+                  label="/results Bottom CTA Subtitle"
+                  rows={2}
+                  value={settings.results_cta_subtitle || ""}
+                  onChange={(v) =>
+                    setSettings({ ...settings, results_cta_subtitle: v })
+                  }
+                />
+              </div>
+            )}
 
             {results.map((r, idx) => (
               <div
@@ -1192,6 +1311,92 @@ export default function AdminDashboard() {
                     }}
                   />
                 </div>
+
+                {/* Vertical Alignment Sliders + Live Split Alignment Preview */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-stone-border/60">
+                  <label className="flex flex-col gap-1.5">
+                    <span className="text-xs font-mono uppercase tracking-[0.06em] text-ink-muted flex justify-between">
+                      <span>Before Vertical Align</span>
+                      <span>{r.before_position ?? 20}%</span>
+                    </span>
+                    <input
+                      type="range"
+                      min={0}
+                      max={100}
+                      value={r.before_position ?? 20}
+                      onChange={(e) => {
+                        const copy = [...results];
+                        copy[idx] = {
+                          ...copy[idx],
+                          before_position: Number(e.target.value),
+                        };
+                        setResults(copy);
+                      }}
+                      className="w-full accent-teal-deep"
+                    />
+                  </label>
+                  <label className="flex flex-col gap-1.5">
+                    <span className="text-xs font-mono uppercase tracking-[0.06em] text-ink-muted flex justify-between">
+                      <span>After Vertical Align</span>
+                      <span>{r.after_position ?? 20}%</span>
+                    </span>
+                    <input
+                      type="range"
+                      min={0}
+                      max={100}
+                      value={r.after_position ?? 20}
+                      onChange={(e) => {
+                        const copy = [...results];
+                        copy[idx] = {
+                          ...copy[idx],
+                          after_position: Number(e.target.value),
+                        };
+                        setResults(copy);
+                      }}
+                      className="w-full accent-teal-deep"
+                    />
+                  </label>
+                </div>
+
+                {r.before_image_url && r.after_image_url && (
+                  <div className="flex flex-col gap-1.5">
+                    <span className="text-xs font-mono uppercase tracking-[0.06em] text-ink-muted">
+                      Live 50/50 Alignment Preview (match shoulders/head height)
+                    </span>
+                    <div className="relative w-full max-w-[280px] aspect-square rounded-xl overflow-hidden bg-obsidian/20 border border-stone-border">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={r.after_image_url}
+                        alt="After alignment preview"
+                        style={{
+                          objectPosition: `50% ${r.after_position ?? 20}%`,
+                        }}
+                        className="absolute inset-0 w-full h-full object-cover"
+                      />
+                      <div
+                        className="absolute inset-0 overflow-hidden"
+                        style={{ clipPath: "inset(0 50% 0 0)" }}
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={r.before_image_url}
+                          alt="Before alignment preview"
+                          style={{
+                            objectPosition: `50% ${r.before_position ?? 20}%`,
+                          }}
+                          className="absolute inset-0 w-full h-full object-cover"
+                        />
+                      </div>
+                      <div className="absolute top-0 bottom-0 left-1/2 w-[1.5px] bg-white/90" />
+                      <span className="absolute top-2 left-2 px-2 py-0.5 rounded bg-black/60 text-white text-[10px] font-mono">
+                        Before
+                      </span>
+                      <span className="absolute top-2 right-2 px-2 py-0.5 rounded bg-black/60 text-white text-[10px] font-mono">
+                        After
+                      </span>
+                    </div>
+                  </div>
+                )}
               </div>
             ))}
           </div>
@@ -1562,22 +1767,6 @@ export default function AdminDashboard() {
                   })
                 }
               />
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <TextField
-                  label="Insights Page Heading"
-                  value={settings.insights_title}
-                  onChange={(v) =>
-                    setSettings({ ...settings, insights_title: v })
-                  }
-                />
-                <TextField
-                  label="Insights Page Subtitle"
-                  value={settings.insights_subtitle}
-                  onChange={(v) =>
-                    setSettings({ ...settings, insights_subtitle: v })
-                  }
-                />
-              </div>
               <CloudinaryField
                 label="Contact Section Background Image"
                 value={settings.contact_bg_url}

@@ -57,9 +57,15 @@ export async function getPrograms(): Promise<ProgramItem[]> {
     overview: String(r.overview || ""),
     availability_note: String(r.availability_note || ""),
     included_items: parseJson<string[]>(r.included_items, []),
+    included_heading: String(r.included_heading || ""),
+    cta_button_text: String(r.cta_button_text || ""),
+    results_heading: String(r.results_heading || ""),
     result_quote: String(r.result_quote || ""),
     result_author: String(r.result_author || ""),
     result_meta: String(r.result_meta || ""),
+    ready_heading: String(r.ready_heading || ""),
+    ready_subtitle: String(r.ready_subtitle || ""),
+    other_programs_heading: String(r.other_programs_heading || ""),
     sort_order: Number(r.sort_order || 0),
   }));
 }
@@ -88,9 +94,15 @@ export async function getProgramBySlug(
     overview: String(r.overview || ""),
     availability_note: String(r.availability_note || ""),
     included_items: parseJson<string[]>(r.included_items, []),
+    included_heading: String(r.included_heading || ""),
+    cta_button_text: String(r.cta_button_text || ""),
+    results_heading: String(r.results_heading || ""),
     result_quote: String(r.result_quote || ""),
     result_author: String(r.result_author || ""),
     result_meta: String(r.result_meta || ""),
+    ready_heading: String(r.ready_heading || ""),
+    ready_subtitle: String(r.ready_subtitle || ""),
+    other_programs_heading: String(r.other_programs_heading || ""),
     sort_order: Number(r.sort_order || 0),
   };
 }
@@ -143,6 +155,8 @@ export async function getResults(): Promise<ResultItem[]> {
     author_meta: String(r.author_meta),
     before_image_url: String(r.before_image_url || ""),
     after_image_url: String(r.after_image_url || ""),
+    before_position: r.before_position != null ? Number(r.before_position) : 20,
+    after_position: r.after_position != null ? Number(r.after_position) : 20,
     sort_order: Number(r.sort_order || 0),
   }));
 }
