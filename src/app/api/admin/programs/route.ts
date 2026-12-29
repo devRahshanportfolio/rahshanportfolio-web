@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
+import { RowDataPacket } from "mysql2/promise";
 import { getAdminSession } from "@/lib/auth";
 import { ensureSchema, getPool, isDbConfigured } from "@/lib/db";
 import { getPrograms } from "@/lib/content";
+import { deleteFromCloudinaryByUrl } from "@/lib/cloudinary";
 
 export async function GET() {
   const session = await getAdminSession();
@@ -114,7 +116,14 @@ export async function DELETE(req: NextRequest) {
     const { id } = await req.json();
     await ensureSchema();
     const pool = getPool();
+    const [rows] = await pool.query<RowDataPacket[]>(
+      "SELECT image_url FROM rn_programs WHERE id = ? LIMIT 1",
+      [Number(id)]
+    );
     await pool.query("DELETE FROM rn_programs WHERE id = ?", [Number(id)]);
+    if (rows.length && rows[0].image_url) {
+      await deleteFromCloudinaryByUrl(String(rows[0].image_url));
+    }
     revalidatePath("/");
     return NextResponse.json({ ok: true });
   } catch (error) {
