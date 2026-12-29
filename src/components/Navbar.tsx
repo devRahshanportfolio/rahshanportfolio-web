@@ -11,11 +11,10 @@ const NAV_LINKS = [
   { label: "Process", href: "/#process" },
   { label: "About", href: "/#author" },
   { label: "FAQs", href: "/#faq" },
-  { label: "Insights", href: "/insights" },
   { label: "Contact", href: "/#contact" },
 ];
 
-export default function Navbar({ brandName = "RN" }: { brandName?: string }) {
+export default function Navbar({ brandName = "" }: { brandName?: string }) {
   const [open, setOpen] = useState(false);
   const navRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();

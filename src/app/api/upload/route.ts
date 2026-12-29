@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAdminSession } from "@/lib/auth";
 import {
+  deleteFromCloudinaryByUrl,
   isCloudinaryConfigured,
   uploadBufferToCloudinary,
 } from "@/lib/cloudinary";
@@ -44,3 +45,24 @@ export async function POST(req: NextRequest) {
   }
 }
 
+export async function DELETE(req: NextRequest) {
+  const session = await getAdminSession();
+  if (!session) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  try {
+    const { url } = await req.json();
+    if (!url || typeof url !== "string") {
+      return NextResponse.json({ ok: true, deleted: false });
+    }
+    const deleted = await deleteFromCloudinaryByUrl(url);
+    return NextResponse.json({ ok: true, deleted });
+  } catch (error) {
+    console.error("Cloudinary delete route error:", error);
+    return NextResponse.json(
+      { error: "Failed to delete media from Cloudinary" },
+      { status: 500 }
+    );
+  }
+}

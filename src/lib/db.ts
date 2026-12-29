@@ -171,7 +171,7 @@ export async function ensureSchema(): Promise<void> {
       category VARCHAR(100) NOT NULL,
       published_date VARCHAR(64) NOT NULL,
       read_time VARCHAR(64) NOT NULL,
-      author_name VARCHAR(120) NOT NULL DEFAULT 'RN',
+      author_name VARCHAR(120) NOT NULL DEFAULT 'RAHSHAN',
       excerpt TEXT,
       content LONGTEXT NOT NULL,
       cover_image_url TEXT,
@@ -209,7 +209,7 @@ export async function ensureSchema(): Promise<void> {
       id INT AUTO_INCREMENT PRIMARY KEY,
       email VARCHAR(191) NOT NULL UNIQUE,
       password_hash VARCHAR(255) NOT NULL,
-      name VARCHAR(120) NOT NULL DEFAULT 'RN Admin',
+      name VARCHAR(120) NOT NULL DEFAULT 'RAHSHAN Admin',
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     )
   `);
@@ -223,7 +223,7 @@ export async function ensureSchema(): Promise<void> {
     const hash = await bcrypt.hash(process.env.ADMIN_PASSWORD, 10);
     await pool.query(
       "INSERT INTO rn_admins (email, password_hash, name) VALUES (?, ?, ?)",
-      [adminEmail, hash, "RN Admin"]
+      [adminEmail, hash, "RAHSHAN Admin"]
     );
   }
 
