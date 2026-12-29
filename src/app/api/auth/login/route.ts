@@ -15,23 +15,9 @@ export async function POST(req: NextRequest) {
     }
 
     if (!isDbConfigured()) {
-      const envEmail = process.env.ADMIN_EMAIL || "admin@rn-training.com";
-      const envPass = process.env.ADMIN_PASSWORD || "Admin@123";
-      if (email === envEmail && password === envPass) {
-        const token = await createSessionToken({
-          id: 1,
-          email: envEmail,
-          name: "RN Admin",
-        });
-        await setAdminCookie(token);
-        return NextResponse.json({
-          user: { id: 1, email: envEmail, name: "RN Admin" },
-          dbConfigured: false,
-        });
-      }
       return NextResponse.json(
-        { error: "Invalid email or password." },
-        { status: 401 }
+        { error: "Database is not configured." },
+        { status: 500 }
       );
     }
 

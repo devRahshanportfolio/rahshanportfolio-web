@@ -5,9 +5,9 @@ import "./globals.css";
 export async function generateMetadata(): Promise<Metadata> {
   try {
     const settings = await getSiteSettings();
-    const title = settings.brand_name
-      ? `${settings.brand_name} — ${settings.hero_subtitle || "Personal Training"}`
-      : "RN";
+    const title = [settings.brand_name, settings.hero_subtitle]
+      .filter(Boolean)
+      .join(" — ");
     return {
       title,
       description: settings.hero_description || "",
@@ -19,7 +19,6 @@ export async function generateMetadata(): Promise<Metadata> {
     };
   } catch {
     return {
-      title: "RN",
       icons: {
         icon: "/favicon.png?v=5",
         shortcut: "/favicon.png?v=5",

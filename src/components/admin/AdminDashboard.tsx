@@ -398,7 +398,7 @@ export default function AdminDashboard() {
               disabled={loggingIn}
               className="mt-2 w-full rounded-full bg-obsidian text-cream py-3.5 font-medium text-sm hover:bg-teal-deep transition-colors disabled:opacity-60"
             >
-              {loggingIn ? "Signing in..." : "Sign In to RN Admin"}
+              {loggingIn ? "Signing in..." : "Sign In to RAHSHAN Admin"}
             </button>
           </form>
 
@@ -406,7 +406,7 @@ export default function AdminDashboard() {
             href="/"
             className="text-xs font-mono uppercase tracking-[0.08em] text-ink-muted hover:text-ink text-center"
           >
-            ← Back to RN Website
+            ← Back to RAHSHAN Website
           </Link>
         </div>
       </div>
@@ -445,10 +445,10 @@ export default function AdminDashboard() {
           <div className="flex items-center justify-between">
             <Link href="/" className="flex items-center gap-2.5">
               <span className="w-8 h-8 rounded-full bg-cream text-obsidian font-display font-bold text-sm flex items-center justify-center">
-                RN
+                {(settings?.brand_name || "R").slice(0, 1)}
               </span>
               <span className="font-display font-bold text-xl tracking-wider uppercase">
-                RN ADMIN
+                {settings?.brand_name || "RAHSHAN"} ADMIN
               </span>
             </Link>
             <Link
@@ -1555,7 +1555,7 @@ export default function AdminDashboard() {
                       year: "numeric",
                     }),
                     read_time: "5 min read",
-                    author_name: settings?.brand_name || "RN",
+                    author_name: settings?.brand_name || "RAHSHAN",
                     excerpt: "",
                     content: "",
                     cover_image_url: "",
