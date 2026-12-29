@@ -98,10 +98,10 @@ export default function Navbar({ brandName = "RN" }: { brandName?: string }) {
       ref={navRef}
       className="fixed top-6 left-6 z-50 pointer-events-none"
     >
-      <nav className="relative flex flex-col items-start pointer-events-auto w-[184px]">
+      <nav className="relative flex flex-col items-start pointer-events-none w-[184px]">
         {/* Exact Framer Top-Left Pill: White when closed, Inverts to Dark #26292c when open */}
         <div
-          className={`w-full h-[44px] flex items-center justify-between rounded-[10px] pl-4 pr-1.5 shadow-[0_8px_28px_rgba(0,0,0,0.16)] transition-colors duration-200 ${
+          className={`pointer-events-auto w-full h-[44px] flex items-center justify-between rounded-[10px] pl-4 pr-1.5 shadow-[0_8px_28px_rgba(0,0,0,0.16)] transition-colors duration-200 ${
             open ? "bg-[#26292c] text-white" : "bg-white text-[#1e2124]"
           }`}
         >
@@ -138,7 +138,7 @@ export default function Navbar({ brandName = "RN" }: { brandName?: string }) {
         <div
           className={`mt-2 w-[184px] origin-top transition-all duration-200 ease-out ${
             open
-              ? "opacity-100 scale-100 translate-y-0"
+              ? "opacity-100 scale-100 translate-y-0 pointer-events-auto"
               : "opacity-0 scale-95 -translate-y-2 pointer-events-none"
           }`}
         >
