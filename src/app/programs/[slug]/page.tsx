@@ -158,7 +158,7 @@ export default async function ProgramDetailPage({
                 )}
               </Reveal>
               <div className="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-6">
-                {results.map((item, idx) => (
+                {results.slice(0, 4).map((item, idx) => (
                   <Reveal
                     key={item.id || idx}
                     delay={idx * 100}

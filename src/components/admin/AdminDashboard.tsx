@@ -72,6 +72,7 @@ export default function AdminDashboard() {
   // Active tab & toast
   const [tab, setTab] = useState<TabId>("site");
   const [saving, setSaving] = useState(false);
+  const [savingResultId, setSavingResultId] = useState<number | null>(null);
   const [toast, setToast] = useState<{ type: "ok" | "err"; msg: string } | null>(
     null
   );
@@ -227,6 +228,52 @@ export default function AdminDashboard() {
     if (res.ok) {
       await loadAllData();
       showToast("ok", "Program deleted");
+    }
+  }
+
+  async function saveSingleResult(r: ResultItem, idx: number) {
+    setSavingResultId(r.id);
+    try {
+      const isNew = r.id <= 0;
+      const res = await fetch("/api/admin/results", {
+        method: isNew ? "POST" : "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...r, sort_order: r.sort_order || idx + 1 }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to save result");
+      if (isNew && data.id) {
+        setResults((prev) =>
+          prev.map((item) =>
+            item.id === r.id ? { ...item, id: Number(data.id) } : item
+          )
+        );
+      }
+      showToast("ok", isNew ? "Result added!" : "Result saved!");
+    } catch (e) {
+      showToast("err", e instanceof Error ? e.message : "Failed to save result");
+    } finally {
+      setSavingResultId(null);
+    }
+  }
+
+  async function deleteSingleResult(r: ResultItem) {
+    if (r.id <= 0) {
+      setResults((prev) => prev.filter((item) => item.id !== r.id));
+      return;
+    }
+    if (!confirm("Delete this client result?")) return;
+    try {
+      const res = await fetch("/api/admin/results", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: r.id }),
+      });
+      if (!res.ok) throw new Error("Failed to delete result");
+      setResults((prev) => prev.filter((item) => item.id !== r.id));
+      showToast("ok", "Result deleted");
+    } catch (e) {
+      showToast("err", e instanceof Error ? e.message : "Delete failed");
     }
   }
 
@@ -1153,49 +1200,38 @@ export default function AdminDashboard() {
           <div className="flex flex-col gap-6">
             <div className="flex items-center justify-between gap-4">
               <h2 className="heading-display text-3xl sm:text-4xl font-bold">
-                Client Results &amp; Before/After
+                Client Results ({results.length})
               </h2>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() =>
-                    setResults([
-                      ...results,
-                      {
-                        id: Date.now(),
-                        quote: "",
-                        author_name: "",
-                        author_meta: "",
-                        before_image_url: "",
-                        after_image_url: "",
-                        before_position: 20,
-                        after_position: 20,
-                        sort_order: results.length + 1,
-                      },
-                    ])
-                  }
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-stone-border bg-white text-xs font-medium"
-                >
-                  <Plus className="w-4 h-4" />
-                  <span>Add Result</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => saveSection("results", results)}
-                  disabled={saving}
-                  className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-obsidian text-cream text-xs font-medium hover:bg-teal-deep"
-                >
-                  <Save className="w-4 h-4" />
-                  <span>Save Results</span>
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() =>
+                  setResults([
+                    {
+                      id: -Date.now(),
+                      quote: "",
+                      author_name: "",
+                      author_meta: "",
+                      before_image_url: "",
+                      after_image_url: "",
+                      before_position: 20,
+                      after_position: 20,
+                      sort_order: results.length + 1,
+                    },
+                    ...results,
+                  ])
+                }
+                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-obsidian text-cream text-xs font-medium hover:bg-teal-deep transition-colors"
+              >
+                <Plus className="w-4 h-4" />
+                <span>Add Result</span>
+              </button>
             </div>
 
             {/* Results Page Headings & CTA Texts */}
             {settings && (
-              <div className="bg-white rounded-2xl border border-stone-border p-6 flex flex-col gap-4">
-                <div className="flex items-center justify-between border-b border-stone-border pb-3">
-                  <h3 className="font-semibold text-base">
+              <div className="bg-white rounded-2xl border border-stone-border p-5 flex flex-col gap-3">
+                <div className="flex items-center justify-between border-b border-stone-border pb-2.5">
+                  <h3 className="font-semibold text-sm">
                     Results Section &amp; /results Page Texts
                   </h3>
                   <button
@@ -1208,7 +1244,7 @@ export default function AdminDashboard() {
                     <span>Save Texts</span>
                   </button>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <TextField
                     label="Results Heading"
                     value={settings.results_title}
@@ -1224,181 +1260,198 @@ export default function AdminDashboard() {
                     }
                   />
                 </div>
-                <TextAreaField
-                  label="/results Page Subtitle"
-                  rows={2}
-                  value={settings.results_page_subtitle || ""}
-                  onChange={(v) =>
-                    setSettings({ ...settings, results_page_subtitle: v })
-                  }
-                />
-                <TextAreaField
-                  label="/results Bottom CTA Subtitle"
-                  rows={2}
-                  value={settings.results_cta_subtitle || ""}
-                  onChange={(v) =>
-                    setSettings({ ...settings, results_cta_subtitle: v })
-                  }
-                />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <TextAreaField
+                    label="/results Page Subtitle"
+                    rows={2}
+                    value={settings.results_page_subtitle || ""}
+                    onChange={(v) =>
+                      setSettings({ ...settings, results_page_subtitle: v })
+                    }
+                  />
+                  <TextAreaField
+                    label="/results Bottom CTA Subtitle"
+                    rows={2}
+                    value={settings.results_cta_subtitle || ""}
+                    onChange={(v) =>
+                      setSettings({ ...settings, results_cta_subtitle: v })
+                    }
+                  />
+                </div>
               </div>
             )}
 
-            {results.map((r, idx) => (
-              <div
-                key={idx}
-                className="bg-white rounded-2xl border border-stone-border p-6 flex flex-col gap-4"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="font-mono text-xs uppercase text-ink-muted">
-                    Transformation #{idx + 1}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setResults(results.filter((_, i) => i !== idx))
-                    }
-                    className="text-red-600 text-xs hover:underline"
+            {/* Compact 2-Column Side-by-Side Result Cards with Individual Save Buttons */}
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 items-start">
+              {results.map((r, idx) => {
+                const isSavingThis = savingResultId === r.id;
+                const isUnsaved = r.id <= 0;
+                return (
+                  <div
+                    key={r.id}
+                    className={`bg-white rounded-2xl border p-4 flex flex-col gap-3 shadow-sm ${
+                      isUnsaved ? "border-cobalt ring-1 ring-cobalt/20" : "border-stone-border"
+                    }`}
                   >
-                    Remove
-                  </button>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <TextField
-                    label="Client Name"
-                    value={r.author_name}
-                    onChange={(v) => {
-                      const copy = [...results];
-                      copy[idx] = { ...copy[idx], author_name: v };
-                      setResults(copy);
-                    }}
-                  />
-                  <TextField
-                    label="Client Meta (Age · Program · Result)"
-                    value={r.author_meta}
-                    onChange={(v) => {
-                      const copy = [...results];
-                      copy[idx] = { ...copy[idx], author_meta: v };
-                      setResults(copy);
-                    }}
-                  />
-                </div>
-                <TextAreaField
-                  label="Client Testimonial Quote"
-                  value={r.quote}
-                  onChange={(v) => {
-                    const copy = [...results];
-                    copy[idx] = { ...copy[idx], quote: v };
-                    setResults(copy);
-                  }}
-                />
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <CloudinaryField
-                    label="Before Photo"
-                    value={r.before_image_url}
-                    onChange={(v) => {
-                      const copy = [...results];
-                      copy[idx] = { ...copy[idx], before_image_url: v };
-                      setResults(copy);
-                    }}
-                  />
-                  <CloudinaryField
-                    label="After Photo"
-                    value={r.after_image_url}
-                    onChange={(v) => {
-                      const copy = [...results];
-                      copy[idx] = { ...copy[idx], after_image_url: v };
-                      setResults(copy);
-                    }}
-                  />
-                </div>
-
-                {/* Vertical Alignment Sliders + Live Split Alignment Preview */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-stone-border/60">
-                  <label className="flex flex-col gap-1.5">
-                    <span className="text-xs font-mono uppercase tracking-[0.06em] text-ink-muted flex justify-between">
-                      <span>Before Vertical Align</span>
-                      <span>{r.before_position ?? 20}%</span>
-                    </span>
-                    <input
-                      type="range"
-                      min={0}
-                      max={100}
-                      value={r.before_position ?? 20}
-                      onChange={(e) => {
-                        const copy = [...results];
-                        copy[idx] = {
-                          ...copy[idx],
-                          before_position: Number(e.target.value),
-                        };
-                        setResults(copy);
-                      }}
-                      className="w-full accent-teal-deep"
-                    />
-                  </label>
-                  <label className="flex flex-col gap-1.5">
-                    <span className="text-xs font-mono uppercase tracking-[0.06em] text-ink-muted flex justify-between">
-                      <span>After Vertical Align</span>
-                      <span>{r.after_position ?? 20}%</span>
-                    </span>
-                    <input
-                      type="range"
-                      min={0}
-                      max={100}
-                      value={r.after_position ?? 20}
-                      onChange={(e) => {
-                        const copy = [...results];
-                        copy[idx] = {
-                          ...copy[idx],
-                          after_position: Number(e.target.value),
-                        };
-                        setResults(copy);
-                      }}
-                      className="w-full accent-teal-deep"
-                    />
-                  </label>
-                </div>
-
-                {r.before_image_url && r.after_image_url && (
-                  <div className="flex flex-col gap-1.5">
-                    <span className="text-xs font-mono uppercase tracking-[0.06em] text-ink-muted">
-                      Live 50/50 Alignment Preview (match shoulders/head height)
-                    </span>
-                    <div className="relative w-full max-w-[280px] aspect-square rounded-xl overflow-hidden bg-obsidian/20 border border-stone-border">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={r.after_image_url}
-                        alt="After alignment preview"
-                        style={{
-                          objectPosition: `50% ${r.after_position ?? 20}%`,
-                        }}
-                        className="absolute inset-0 w-full h-full object-cover"
-                      />
-                      <div
-                        className="absolute inset-0 overflow-hidden"
-                        style={{ clipPath: "inset(0 50% 0 0)" }}
-                      >
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={r.before_image_url}
-                          alt="Before alignment preview"
-                          style={{
-                            objectPosition: `50% ${r.before_position ?? 20}%`,
-                          }}
-                          className="absolute inset-0 w-full h-full object-cover"
-                        />
+                    {/* Card Header with Individual Save & Delete */}
+                    <div className="flex items-center justify-between gap-2 pb-2 border-b border-stone-border/60">
+                      <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-ink-muted">
+                        {isUnsaved ? "New Result (Unsaved)" : `Result #${idx + 1}`}
+                      </span>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => saveSingleResult(r, idx)}
+                          disabled={isSavingThis}
+                          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-obsidian text-cream text-xs font-medium hover:bg-teal-deep disabled:opacity-60 transition-colors"
+                        >
+                          <Save className="w-3.5 h-3.5" />
+                          <span>{isSavingThis ? "Saving..." : "Save"}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => deleteSingleResult(r)}
+                          className="p-1.5 rounded-full text-red-600 hover:bg-red-50 transition-colors"
+                          title="Delete result"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
                       </div>
-                      <div className="absolute top-0 bottom-0 left-1/2 w-[1.5px] bg-white/90" />
-                      <span className="absolute top-2 left-2 px-2 py-0.5 rounded bg-black/60 text-white text-[10px] font-mono">
-                        Before
-                      </span>
-                      <span className="absolute top-2 right-2 px-2 py-0.5 rounded bg-black/60 text-white text-[10px] font-mono">
-                        After
-                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <TextField
+                        label="Client Name"
+                        value={r.author_name}
+                        onChange={(v) => {
+                          const copy = [...results];
+                          copy[idx] = { ...copy[idx], author_name: v };
+                          setResults(copy);
+                        }}
+                      />
+                      <TextField
+                        label="Client Meta"
+                        value={r.author_meta}
+                        onChange={(v) => {
+                          const copy = [...results];
+                          copy[idx] = { ...copy[idx], author_meta: v };
+                          setResults(copy);
+                        }}
+                      />
+                    </div>
+
+                    <TextAreaField
+                      label="Testimonial Quote"
+                      rows={2}
+                      value={r.quote}
+                      onChange={(v) => {
+                        const copy = [...results];
+                        copy[idx] = { ...copy[idx], quote: v };
+                        setResults(copy);
+                      }}
+                    />
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <CloudinaryField
+                        label="Before Photo"
+                        value={r.before_image_url}
+                        onChange={(v) => {
+                          const copy = [...results];
+                          copy[idx] = { ...copy[idx], before_image_url: v };
+                          setResults(copy);
+                        }}
+                      />
+                      <CloudinaryField
+                        label="After Photo"
+                        value={r.after_image_url}
+                        onChange={(v) => {
+                          const copy = [...results];
+                          copy[idx] = { ...copy[idx], after_image_url: v };
+                          setResults(copy);
+                        }}
+                      />
+                    </div>
+
+                    {/* Compact Vertical Alignment Row + Mini Live Preview */}
+                    <div className="flex flex-col sm:flex-row items-center gap-3 pt-2 border-t border-stone-border/60">
+                      <div className="flex-1 w-full flex flex-col gap-2">
+                        <label className="flex flex-col gap-1">
+                          <span className="text-[11px] font-mono uppercase text-ink-muted flex justify-between">
+                            <span>Before Align</span>
+                            <span>{r.before_position ?? 20}%</span>
+                          </span>
+                          <input
+                            type="range"
+                            min={0}
+                            max={100}
+                            value={r.before_position ?? 20}
+                            onChange={(e) => {
+                              const copy = [...results];
+                              copy[idx] = {
+                                ...copy[idx],
+                                before_position: Number(e.target.value),
+                              };
+                              setResults(copy);
+                            }}
+                            className="w-full accent-teal-deep"
+                          />
+                        </label>
+                        <label className="flex flex-col gap-1">
+                          <span className="text-[11px] font-mono uppercase text-ink-muted flex justify-between">
+                            <span>After Align</span>
+                            <span>{r.after_position ?? 20}%</span>
+                          </span>
+                          <input
+                            type="range"
+                            min={0}
+                            max={100}
+                            value={r.after_position ?? 20}
+                            onChange={(e) => {
+                              const copy = [...results];
+                              copy[idx] = {
+                                ...copy[idx],
+                                after_position: Number(e.target.value),
+                              };
+                              setResults(copy);
+                            }}
+                            className="w-full accent-teal-deep"
+                          />
+                        </label>
+                      </div>
+
+                      {r.before_image_url && r.after_image_url && (
+                        <div className="relative w-24 h-24 rounded-lg overflow-hidden bg-obsidian/20 border border-stone-border shrink-0">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={r.after_image_url}
+                            alt="After preview"
+                            style={{
+                              objectPosition: `50% ${r.after_position ?? 20}%`,
+                            }}
+                            className="absolute inset-0 w-full h-full object-cover"
+                          />
+                          <div
+                            className="absolute inset-0 overflow-hidden"
+                            style={{ clipPath: "inset(0 50% 0 0)" }}
+                          >
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={r.before_image_url}
+                              alt="Before preview"
+                              style={{
+                                objectPosition: `50% ${r.before_position ?? 20}%`,
+                              }}
+                              className="absolute inset-0 w-full h-full object-cover"
+                            />
+                          </div>
+                          <div className="absolute top-0 bottom-0 left-1/2 w-[1px] bg-white/90" />
+                        </div>
+                      )}
                     </div>
                   </div>
-                )}
-              </div>
-            ))}
+                );
+              })}
+            </div>
           </div>
         )}
 

@@ -23,7 +23,7 @@ export default async function AllResultsPage() {
           {/* Header */}
           <div className="flex flex-col gap-5 max-w-3xl">
             <Link
-              href="/#results"
+              href="/"
               className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.1em] text-[#b4c0c2] hover:text-white transition-colors self-start"
             >
               <ArrowLeft className="w-4 h-4" />
