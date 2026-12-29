@@ -12,16 +12,22 @@ export async function generateMetadata(): Promise<Metadata> {
       title,
       description: settings.hero_description || "",
       icons: {
-        icon: "/favicon.png?v=5",
-        shortcut: "/favicon.png?v=5",
+        icon: [
+          { url: "/favicon.ico?v=5", sizes: "any" },
+          { url: "/favicon.png?v=5", type: "image/png", sizes: "512x512" },
+        ],
+        shortcut: "/favicon.ico?v=5",
         apple: "/favicon.png?v=5",
       },
     };
   } catch {
     return {
       icons: {
-        icon: "/favicon.png?v=5",
-        shortcut: "/favicon.png?v=5",
+        icon: [
+          { url: "/favicon.ico?v=5", sizes: "any" },
+          { url: "/favicon.png?v=5", type: "image/png", sizes: "512x512" },
+        ],
+        shortcut: "/favicon.ico?v=5",
         apple: "/favicon.png?v=5",
       },
     };
@@ -36,6 +42,9 @@ export default function RootLayout({
   return (
     <html lang="en" className="scroll-smooth">
       <head>
+        <link rel="icon" href="/favicon.ico?v=5" sizes="any" />
+        <link rel="icon" type="image/png" href="/favicon.png?v=5" sizes="512x512" />
+        <link rel="apple-touch-icon" href="/favicon.png?v=5" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
           rel="preconnect"
