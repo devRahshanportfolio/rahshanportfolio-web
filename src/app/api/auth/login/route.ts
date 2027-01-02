@@ -41,8 +41,8 @@ export async function POST(req: NextRequest) {
 
     if (!isDbConfigured()) {
       return NextResponse.json(
-        { error: "Invalid email or password." },
-        { status: 401 }
+        { error: "Database is not configured." },
+        { status: 500 }
       );
     }
 

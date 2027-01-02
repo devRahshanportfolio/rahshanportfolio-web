@@ -33,18 +33,35 @@ export default async function HomePage() {
           id="top"
           className="relative min-h-screen w-full flex flex-col justify-between bg-[#111315] text-white px-5 sm:px-10 lg:px-6 pt-28 sm:pt-32 lg:pt-28 pb-4 sm:pb-6 lg:pb-7 overflow-hidden"
         >
-          {/* Full-bleed Moody Gym Video / Poster */}
+          {/* Full-bleed Moody Gym Video / Poster (supports optional Mobile Hero Video) */}
           <div className="absolute inset-0 z-0">
-            {settings.hero_video_url ? (
-              <video
-                src={settings.hero_video_url}
-                poster={settings.hero_poster_url}
-                autoPlay
-                loop
-                muted
-                playsInline
-                className="w-full h-full object-cover object-center"
-              />
+            {settings.hero_video_url || settings.hero_mobile_video_url ? (
+              <>
+                {settings.hero_mobile_video_url && (
+                  <video
+                    src={settings.hero_mobile_video_url}
+                    poster={settings.hero_poster_url}
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                    className="block md:hidden w-full h-full object-cover object-center"
+                  />
+                )}
+                {settings.hero_video_url && (
+                  <video
+                    src={settings.hero_video_url}
+                    poster={settings.hero_poster_url}
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                    className={`${
+                      settings.hero_mobile_video_url ? "hidden md:block" : "block"
+                    } w-full h-full object-cover object-center`}
+                  />
+                )}
+              </>
             ) : (
               // eslint-disable-next-line @next/next/no-img-element
               <img
@@ -57,37 +74,37 @@ export default async function HomePage() {
           </div>
 
           <div className="relative z-10 max-w-[1360px] lg:max-w-none w-full mx-auto flex-1 lg:flex-none flex flex-col justify-between min-h-[calc(100svh-7.5rem)] pb-6 sm:min-h-0 sm:pb-0 lg:min-h-[calc(100vh-14.5rem)]">
-            {/* Top-Left-Center 2-line Credentials */}
-            <Reveal delay={50} className="w-full pt-2 sm:pt-4 pl-[18%] sm:pl-[14%]">
-              <p className="font-mono text-[12px] sm:text-[14px] uppercase tracking-[0.06em] leading-[1.55] text-white/90 max-w-[280px] sm:max-w-[360px]">
+            {/* Top-Right Credentials on mobile, original Top-Left-Center on desktop */}
+            <Reveal delay={50} className="w-full pt-2 sm:pt-4 flex justify-end lg:justify-start lg:pl-[14%]">
+              <p className="font-mono text-[12px] sm:text-[14px] uppercase tracking-[0.06em] leading-[1.55] text-white/90 text-right lg:text-left max-w-[260px] sm:max-w-[360px]">
                 {settings.hero_credentials}
               </p>
             </Reveal>
 
             {/* Middle 3-Column Horizontal Band */}
-            <div className="w-full flex-1 lg:flex-none lg:mt-auto pt-10 pb-2 sm:py-12 lg:pt-0 lg:pb-10 flex flex-col justify-between lg:grid lg:grid-cols-12 gap-8 sm:gap-10 lg:items-end">
-              <div className="flex flex-col gap-3 lg:contents">
-                {/* Left: Small tagline + Bold Condensed 2-line Subheading */}
-                <Reveal delay={120} className="lg:col-span-5 flex flex-col gap-1.5 sm:gap-2 max-w-[78%] sm:max-w-none lg:pb-1">
-                  <p className="text-[15px] sm:text-[18px] font-medium text-white/90">
-                    {settings.hero_title}
-                  </p>
-                  <h4 className="heading-display text-[30px] sm:text-[38px] font-bold text-white leading-[1.02] max-w-sm">
-                    {settings.hero_subtitle}
-                  </h4>
-                </Reveal>
-
-                {/* Center: Stacked ©20 / 26 */}
-                <Reveal delay={200} className="lg:col-span-2 flex justify-end lg:justify-center select-none -mt-2 sm:mt-0">
+            <div className="w-full flex-1 lg:flex-none lg:mt-auto pt-8 pb-2 sm:py-12 lg:pt-0 lg:pb-10 flex flex-col justify-between lg:grid lg:grid-cols-12 gap-8 sm:gap-10 lg:items-end">
+              <div className="flex flex-col gap-6 lg:contents my-auto lg:my-0">
+                {/* Stacked ©20 / 26 (above Personal Coach on mobile, center column on desktop) */}
+                <Reveal delay={200} className="order-1 lg:order-2 lg:col-span-2 flex justify-end lg:justify-center select-none">
                   <div className="heading-display text-[40px] sm:text-[68px] font-bold leading-[0.88] text-white text-right">
                     <div>©{settings.hero_year_top}</div>
                     <div>{settings.hero_year_bottom}</div>
                   </div>
                 </Reveal>
+
+                {/* Tagline + Personal Coach (left corner beneath ©2026 on mobile, original left column on desktop) */}
+                <Reveal delay={120} className="order-2 lg:order-1 lg:col-span-5 flex flex-col items-start text-left gap-1.5 sm:gap-2 mt-10 sm:mt-12 lg:mt-0 lg:pb-1">
+                  <p className="text-[15px] sm:text-[18px] font-medium text-white/90">
+                    {settings.hero_title}
+                  </p>
+                  <h4 className="heading-display text-[32px] sm:text-[38px] font-bold text-white leading-[1.02] max-w-sm">
+                    {settings.hero_subtitle}
+                  </h4>
+                </Reveal>
               </div>
 
               {/* Right: 3-line description + Royal Blue Left-Bar CTA */}
-              <Reveal delay={280} className="lg:col-span-5 flex flex-col items-start lg:justify-self-end gap-5 sm:gap-6 mt-auto lg:mt-0 lg:self-start">
+              <Reveal delay={280} className="lg:order-3 lg:col-span-5 flex flex-col items-start lg:justify-self-end gap-5 sm:gap-6 mt-auto lg:mt-0 lg:self-start">
                 <p className="text-[15px] sm:text-[16px] font-medium text-white/90 leading-[1.5] max-w-[340px]">
                   {settings.hero_description}
                 </p>
@@ -188,15 +205,15 @@ export default async function HomePage() {
           className="bg-[#f4f4ef] text-[#1e2124] pt-6 pb-16 sm:pb-28 px-5 sm:px-10 lg:px-6"
         >
           <div className="max-w-[1360px] lg:max-w-none mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-            {/* Left: Portrait Photo */}
+            {/* Left: Portrait Photo Card (matching Programs card design) */}
             <Reveal className="lg:col-span-6">
-              <div className="relative aspect-square lg:aspect-[5/4] w-full rounded-[16px] overflow-hidden bg-[#e6e0db]">
+              <div className="relative aspect-square w-full rounded-[14px] overflow-hidden bg-[#1e2124]/40 shadow-sm">
                 {settings.coach_image_url && (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={settings.coach_image_url}
                     alt={settings.coach_name}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover object-center"
                   />
                 )}
               </div>
@@ -340,8 +357,13 @@ export default async function HomePage() {
           steps={processSteps}
         />
 
-        {/* 8. RESULTS (#results — Stacked Alternating Zigzag on #2f4549) */}
-        <ResultsSection title={settings.results_title} results={results} />
+        {/* 8. RESULTS (#results — Show 2 on Homepage + View More button) */}
+        <ResultsSection
+          title={settings.results_title}
+          results={results}
+          limit={2}
+          showViewMore
+        />
 
         {/* 9. FAQ (#faq — Centered White Cards + Pale Ice-Blue Button) */}
         <FaqSection

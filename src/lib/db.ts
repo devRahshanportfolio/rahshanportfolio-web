@@ -104,9 +104,15 @@ export async function ensureSchema(): Promise<void> {
       overview TEXT,
       availability_note VARCHAR(255) DEFAULT '',
       included_items JSON,
+      included_heading VARCHAR(160) DEFAULT '',
+      cta_button_text VARCHAR(160) DEFAULT '',
+      results_heading VARCHAR(160) DEFAULT '',
       result_quote TEXT,
       result_author VARCHAR(160) DEFAULT '',
       result_meta VARCHAR(255) DEFAULT '',
+      ready_heading VARCHAR(160) DEFAULT '',
+      ready_subtitle TEXT,
+      other_programs_heading VARCHAR(160) DEFAULT '',
       sort_order INT DEFAULT 0,
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
       updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
@@ -143,6 +149,8 @@ export async function ensureSchema(): Promise<void> {
       author_meta VARCHAR(255) NOT NULL,
       before_image_url TEXT,
       after_image_url TEXT,
+      before_position INT DEFAULT 20,
+      after_position INT DEFAULT 20,
       sort_order INT DEFAULT 0
     )
   `);
@@ -164,7 +172,7 @@ export async function ensureSchema(): Promise<void> {
       category VARCHAR(100) NOT NULL,
       published_date VARCHAR(64) NOT NULL,
       read_time VARCHAR(64) NOT NULL,
-      author_name VARCHAR(120) NOT NULL DEFAULT 'RN',
+      author_name VARCHAR(120) NOT NULL DEFAULT 'RAHSHAN',
       excerpt TEXT,
       content LONGTEXT NOT NULL,
       cover_image_url TEXT,
@@ -202,7 +210,7 @@ export async function ensureSchema(): Promise<void> {
       id INT AUTO_INCREMENT PRIMARY KEY,
       email VARCHAR(191) NOT NULL UNIQUE,
       password_hash VARCHAR(255) NOT NULL,
-      name VARCHAR(120) NOT NULL DEFAULT 'RN Admin',
+      name VARCHAR(120) NOT NULL DEFAULT 'RAHSHAN Admin',
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     )
   `);
@@ -215,7 +223,7 @@ export async function ensureSchema(): Promise<void> {
     const hash = await bcrypt.hash(HARDCODED_ADMIN_PASSWORD, 10);
     await pool.query(
       "INSERT INTO rn_admins (email, password_hash, name) VALUES (?, ?, ?)",
-      [HARDCODED_ADMIN_EMAIL, hash, "RN Admin"]
+      [HARDCODED_ADMIN_EMAIL, hash, "RAHSHAN Admin"]
     );
   }
 

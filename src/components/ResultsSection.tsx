@@ -1,18 +1,23 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { ResultItem } from "@/lib/types";
 import Reveal from "@/components/Reveal";
 
-function BeforeAfterSlider({
+export function BeforeAfterSlider({
   beforeUrl,
   afterUrl,
   alt,
+  beforePosition = 20,
+  afterPosition = 20,
 }: {
   beforeUrl: string;
   afterUrl: string;
   alt: string;
+  beforePosition?: number;
+  afterPosition?: number;
 }) {
   const [position, setPosition] = useState(50);
 
@@ -23,7 +28,8 @@ function BeforeAfterSlider({
       <img
         src={afterUrl}
         alt={`${alt} After`}
-        className="absolute inset-0 w-full h-full object-cover object-top"
+        style={{ objectPosition: `50% ${afterPosition}%` }}
+        className="absolute inset-0 w-full h-full object-cover"
       />
 
       {/* Before Image (Clipped) */}
@@ -35,7 +41,8 @@ function BeforeAfterSlider({
         <img
           src={beforeUrl}
           alt={`${alt} Before`}
-          className="absolute inset-0 w-full h-full object-cover object-top"
+          style={{ objectPosition: `50% ${beforePosition}%` }}
+          className="absolute inset-0 w-full h-full object-cover"
         />
       </div>
 
@@ -75,11 +82,17 @@ function BeforeAfterSlider({
 export default function ResultsSection({
   title,
   results,
+  limit,
+  showViewMore = false,
 }: {
   title: string;
   results: ResultItem[];
+  limit?: number;
+  showViewMore?: boolean;
 }) {
   if (!results.length) return null;
+
+  const visibleResults = limit ? results.slice(0, limit) : results;
 
   return (
     <section
@@ -88,7 +101,7 @@ export default function ResultsSection({
     >
       <div className="max-w-[1360px] lg:max-w-none mx-auto flex flex-col gap-20 sm:gap-28">
         {/* Exact Framer Stacked Alternating Zigzag Blocks */}
-        {results.map((item, idx) => {
+        {visibleResults.map((item, idx) => {
           const isReversed = idx % 2 === 1;
           return (
             <div
@@ -128,11 +141,22 @@ export default function ResultsSection({
                   beforeUrl={item.before_image_url}
                   afterUrl={item.after_image_url}
                   alt={item.author_name}
+                  beforePosition={item.before_position ?? 20}
+                  afterPosition={item.after_position ?? 20}
                 />
               </Reveal>
             </div>
           );
         })}
+
+        {showViewMore && (
+          <Reveal className="flex justify-center pt-2">
+            <Link href="/results" className="rn-blue-btn">
+              <span className="rn-bar" />
+              <span>View More Results</span>
+            </Link>
+          </Reveal>
+        )}
       </div>
     </section>
   );

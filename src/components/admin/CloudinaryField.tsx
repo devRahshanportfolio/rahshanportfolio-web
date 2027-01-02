@@ -15,11 +15,25 @@ export default function CloudinaryField({
   accept?: string;
 }) {
   const [uploading, setUploading] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [err, setErr] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
 
   const isVideo = accept.includes("video") || value.endsWith(".mp4");
+
+  async function deleteRemoteIfCloudinary(urlToDelete: string) {
+    if (!urlToDelete || !urlToDelete.includes("res.cloudinary.com")) return;
+    try {
+      await fetch("/api/upload", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url: urlToDelete }),
+      });
+    } catch {
+      // Ignore cleanup network errors
+    }
+  }
 
   async function uploadFile(file: File) {
     if (accept.startsWith("image/") && !file.type.startsWith("image/")) {
@@ -31,6 +45,7 @@ export default function CloudinaryField({
       return;
     }
 
+    const previousUrl = value;
     setUploading(true);
     setErr("");
     try {
@@ -43,11 +58,27 @@ export default function CloudinaryField({
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Upload failed");
       onChange(data.url);
+      if (previousUrl && previousUrl !== data.url) {
+        await deleteRemoteIfCloudinary(previousUrl);
+      }
     } catch (error) {
       setErr(error instanceof Error ? error.message : "Upload failed");
     } finally {
       setUploading(false);
       if (inputRef.current) inputRef.current.value = "";
+    }
+  }
+
+  async function handleClear(e: React.MouseEvent) {
+    e.stopPropagation();
+    const urlToDelete = value;
+    setDeleting(true);
+    setErr("");
+    try {
+      await deleteRemoteIfCloudinary(urlToDelete);
+      onChange("");
+    } finally {
+      setDeleting(false);
     }
   }
 
@@ -152,14 +183,16 @@ export default function CloudinaryField({
         {value && !uploading && (
           <button
             type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onChange("");
-            }}
-            title="Clear media"
-            className="p-1.5 rounded-lg text-ink-muted hover:text-red-600 hover:bg-red-50 transition-colors shrink-0"
+            onClick={handleClear}
+            disabled={deleting}
+            title="Delete media from Cloudinary"
+            className="p-1.5 rounded-lg text-ink-muted hover:text-red-600 hover:bg-red-50 transition-colors shrink-0 disabled:opacity-50"
           >
-            <X className="w-4 h-4" />
+            {deleting ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <X className="w-4 h-4" />
+            )}
           </button>
         )}
       </div>

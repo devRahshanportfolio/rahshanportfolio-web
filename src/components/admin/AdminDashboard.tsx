@@ -21,6 +21,7 @@ import {
   Loader2,
   Eye,
   EyeOff,
+  Star,
 } from "lucide-react";
 import CloudinaryField from "./CloudinaryField";
 import DeleteConfirmModal from "./DeleteConfirmModal";
@@ -37,6 +38,7 @@ import type {
 
 type TabId =
   | "site"
+  | "stats_quote"
   | "coach"
   | "programs"
   | "benefits_process"
@@ -79,6 +81,7 @@ export default function AdminDashboard() {
   // Active tab & toast
   const [tab, setTab] = useState<TabId>("site");
   const [saving, setSaving] = useState(false);
+  const [savingResultId, setSavingResultId] = useState<number | null>(null);
   const [toast, setToast] = useState<{ type: "ok" | "err"; msg: string } | null>(
     null
   );
@@ -257,6 +260,57 @@ export default function AdminDashboard() {
     });
   }
 
+  async function saveSingleResult(r: ResultItem, idx: number) {
+    setSavingResultId(r.id);
+    try {
+      const isNew = r.id <= 0;
+      const res = await fetch("/api/admin/results", {
+        method: isNew ? "POST" : "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...r, sort_order: r.sort_order || idx + 1 }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to save result");
+      if (isNew && data.id) {
+        setResults((prev) =>
+          prev.map((item) =>
+            item.id === r.id ? { ...item, id: Number(data.id) } : item
+          )
+        );
+      }
+      showToast("ok", isNew ? "Result added!" : "Result saved!");
+    } catch (e) {
+      showToast("err", e instanceof Error ? e.message : "Failed to save result");
+    } finally {
+      setSavingResultId(null);
+    }
+  }
+
+  function deleteSingleResult(r: ResultItem) {
+    setPendingDelete({
+      title: "Delete Client Result",
+      itemName: r.author_name || "Client Transformation",
+      description:
+        r.id <= 0
+          ? "This will remove this unsaved transformation from the list."
+          : "This will permanently delete this client result from the website.",
+      onConfirm: async () => {
+        if (r.id <= 0) {
+          setResults((prev) => prev.filter((item) => item.id !== r.id));
+          return;
+        }
+        const res = await fetch("/api/admin/results", {
+          method: "DELETE",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: r.id }),
+        });
+        if (!res.ok) throw new Error("Failed to delete result");
+        setResults((prev) => prev.filter((item) => item.id !== r.id));
+        showToast("ok", "Result deleted");
+      },
+    });
+  }
+
   async function saveInsight() {
     if (!editingInsight) return;
     setSaving(true);
@@ -391,7 +445,7 @@ export default function AdminDashboard() {
               disabled={loggingIn}
               className="mt-2 w-full rounded-full bg-obsidian text-cream py-3.5 font-medium text-sm hover:bg-teal-deep transition-colors disabled:opacity-60"
             >
-              {loggingIn ? "Signing in..." : "Sign In to RN Admin"}
+              {loggingIn ? "Signing in..." : "Sign In to RAHSHAN Admin"}
             </button>
           </form>
 
@@ -399,7 +453,7 @@ export default function AdminDashboard() {
             href="/"
             className="text-xs font-mono uppercase tracking-[0.08em] text-ink-muted hover:text-ink text-center"
           >
-            ← Back to RN Website
+            ← Back to RAHSHAN Website
           </Link>
         </div>
       </div>
@@ -408,6 +462,7 @@ export default function AdminDashboard() {
 
   const navItems: { id: TabId; label: string; icon: React.ReactNode }[] = [
     { id: "site", label: "Site & Hero", icon: <LayoutDashboard className="w-4 h-4" /> },
+    { id: "stats_quote", label: "Stats & Quote", icon: <Star className="w-4 h-4" /> },
     { id: "coach", label: "Coach / About", icon: <User className="w-4 h-4" /> },
     { id: "programs", label: "Programs", icon: <Dumbbell className="w-4 h-4" /> },
     {
@@ -417,7 +472,6 @@ export default function AdminDashboard() {
     },
     { id: "results", label: "Results", icon: <Award className="w-4 h-4" /> },
     { id: "faqs", label: "FAQs", icon: <HelpCircle className="w-4 h-4" /> },
-    { id: "insights", label: "Insights", icon: <FileText className="w-4 h-4" /> },
     {
       id: "contact_legal",
       label: "Contact & Legal",
@@ -438,10 +492,10 @@ export default function AdminDashboard() {
           <div className="flex items-center justify-between">
             <Link href="/" className="flex items-center gap-2.5">
               <span className="w-8 h-8 rounded-full bg-cream text-obsidian font-display font-bold text-sm flex items-center justify-center">
-                RN
+                {(settings?.brand_name || "R").slice(0, 1)}
               </span>
               <span className="font-display font-bold text-xl tracking-wider uppercase">
-                RN ADMIN
+                {settings?.brand_name || "RAHSHAN"} ADMIN
               </span>
             </Link>
             <Link
@@ -572,11 +626,19 @@ export default function AdminDashboard() {
                 }
               />
               <CloudinaryField
-                label="Hero Background Video (MP4)"
+                label="Hero Background Video (Desktop MP4)"
                 value={settings.hero_video_url}
                 accept="video/*"
                 onChange={(v) =>
                   setSettings({ ...settings, hero_video_url: v })
+                }
+              />
+              <CloudinaryField
+                label="Mobile Hero Video (MP4 — optional, falls back to desktop video)"
+                value={settings.hero_mobile_video_url || ""}
+                accept="video/*"
+                onChange={(v) =>
+                  setSettings({ ...settings, hero_mobile_video_url: v })
                 }
               />
               <CloudinaryField
@@ -601,11 +663,28 @@ export default function AdminDashboard() {
                 }
               />
             </div>
+          </div>
+        )}
+
+        {/* TAB: STATS & FEATURED QUOTE */}
+        {tab === "stats_quote" && settings && (
+          <div className="flex flex-col gap-6">
+            <div className="flex items-center justify-between gap-4">
+              <h2 className="heading-display text-3xl sm:text-4xl font-bold">
+                Stats &amp; Featured Quote
+              </h2>
+              <button
+                type="button"
+                onClick={saveSettings}
+                disabled={saving}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-obsidian text-cream text-sm font-medium hover:bg-teal-deep disabled:opacity-60"
+              >
+                <Save className="w-4 h-4" />
+                <span>{saving ? "Saving..." : "Save Changes"}</span>
+              </button>
+            </div>
 
             <div className="bg-white rounded-2xl border border-stone-border p-6 flex flex-col gap-5">
-              <h3 className="font-semibold text-lg border-b border-stone-border pb-3">
-                Stats &amp; Featured Quote
-              </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <TextField
                   label="Rating Number (e.g. 4.9)"
@@ -620,14 +699,14 @@ export default function AdminDashboard() {
                   onChange={(v) => setSettings({ ...settings, stats_label: v })}
                 />
                 <TextField
-                  label="Featured Author Name"
+                  label="Client Name"
                   value={settings.featured_author}
                   onChange={(v) =>
                     setSettings({ ...settings, featured_author: v })
                   }
                 />
                 <TextField
-                  label="Featured Author Meta"
+                  label="Client Details / Meta"
                   value={settings.featured_meta}
                   onChange={(v) =>
                     setSettings({ ...settings, featured_meta: v })
@@ -635,14 +714,15 @@ export default function AdminDashboard() {
                 />
               </div>
               <TextAreaField
-                label="Featured Quote"
+                label="Featured Client Quote"
+                rows={4}
                 value={settings.featured_quote}
                 onChange={(v) =>
                   setSettings({ ...settings, featured_quote: v })
                 }
               />
               <CloudinaryField
-                label="Featured Author Avatar"
+                label="Client Avatar Photo"
                 value={settings.featured_avatar_url}
                 onChange={(v) =>
                   setSettings({ ...settings, featured_avatar_url: v })
@@ -747,9 +827,15 @@ export default function AdminDashboard() {
                     overview: "",
                     availability_note: "",
                     included_items: [],
+                    included_heading: "What's included",
+                    cta_button_text: "Book a Free Intro Call",
+                    results_heading: "Results",
                     result_quote: "",
                     result_author: "",
                     result_meta: "",
+                    ready_heading: "Ready to Begin?",
+                    ready_subtitle: "",
+                    other_programs_heading: "Other programs",
                     sort_order: programs.length + 1,
                   })
                 }
@@ -848,6 +934,28 @@ export default function AdminDashboard() {
                     })
                   }
                 />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <TextField
+                    label="Included Section Heading"
+                    value={editingProgram.included_heading || ""}
+                    onChange={(v) =>
+                      setEditingProgram({
+                        ...editingProgram,
+                        included_heading: v,
+                      })
+                    }
+                  />
+                  <TextField
+                    label="CTA Button Text"
+                    value={editingProgram.cta_button_text || ""}
+                    onChange={(v) =>
+                      setEditingProgram({
+                        ...editingProgram,
+                        cta_button_text: v,
+                      })
+                    }
+                  />
+                </div>
                 <TextAreaField
                   label="What's Included (one item per line)"
                   rows={5}
@@ -869,26 +977,64 @@ export default function AdminDashboard() {
                     setEditingProgram({ ...editingProgram, image_url: v })
                   }
                 />
-                <TextAreaField
-                  label="Client Result Quote"
-                  value={editingProgram.result_quote}
-                  onChange={(v) =>
-                    setEditingProgram({ ...editingProgram, result_quote: v })
-                  }
-                />
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+                <div className="pt-4 border-t border-stone-border flex flex-col gap-3">
+                  <h4 className="font-mono text-xs uppercase tracking-[0.1em] text-teal-deep">
+                    Program Inside Page — Results Section
+                  </h4>
                   <TextField
-                    label="Client Name"
-                    value={editingProgram.result_author}
+                    label="Results Section Heading"
+                    value={editingProgram.results_heading || ""}
                     onChange={(v) =>
-                      setEditingProgram({ ...editingProgram, result_author: v })
+                      setEditingProgram({
+                        ...editingProgram,
+                        results_heading: v,
+                      })
                     }
                   />
-                  <TextField
-                    label="Client Result Meta"
-                    value={editingProgram.result_meta}
+                  <p className="text-xs text-ink-muted">
+                    Client testimonials &amp; names shown in this section are
+                    automatically pulled from the{" "}
+                    <strong className="text-ink">Results</strong> tab in the
+                    sidebar.
+                  </p>
+                </div>
+
+                <div className="pt-4 border-t border-stone-border flex flex-col gap-4">
+                  <h4 className="font-mono text-xs uppercase tracking-[0.1em] text-teal-deep">
+                    Program Inside Page — Inquiry &amp; Other Programs Headings
+                  </h4>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <TextField
+                      label="Inquiry Section Heading"
+                      value={editingProgram.ready_heading || ""}
+                      onChange={(v) =>
+                        setEditingProgram({
+                          ...editingProgram,
+                          ready_heading: v,
+                        })
+                      }
+                    />
+                    <TextField
+                      label="Other Programs Heading"
+                      value={editingProgram.other_programs_heading || ""}
+                      onChange={(v) =>
+                        setEditingProgram({
+                          ...editingProgram,
+                          other_programs_heading: v,
+                        })
+                      }
+                    />
+                  </div>
+                  <TextAreaField
+                    label="Inquiry Section Subtitle"
+                    rows={2}
+                    value={editingProgram.ready_subtitle || ""}
                     onChange={(v) =>
-                      setEditingProgram({ ...editingProgram, result_meta: v })
+                      setEditingProgram({
+                        ...editingProgram,
+                        ready_subtitle: v,
+                      })
                     }
                   />
                 </div>
@@ -1101,122 +1247,258 @@ export default function AdminDashboard() {
           <div className="flex flex-col gap-6">
             <div className="flex items-center justify-between gap-4">
               <h2 className="heading-display text-3xl sm:text-4xl font-bold">
-                Client Results &amp; Before/After
+                Client Results ({results.length})
               </h2>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() =>
-                    setResults([
-                      ...results,
-                      {
-                        id: Date.now(),
-                        quote: "",
-                        author_name: "",
-                        author_meta: "",
-                        before_image_url: "",
-                        after_image_url: "",
-                        sort_order: results.length + 1,
-                      },
-                    ])
-                  }
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-stone-border bg-white text-xs font-medium"
-                >
-                  <Plus className="w-4 h-4" />
-                  <span>Add Result</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => saveSection("results", results)}
-                  disabled={saving}
-                  className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-obsidian text-cream text-xs font-medium hover:bg-teal-deep"
-                >
-                  <Save className="w-4 h-4" />
-                  <span>Save Results</span>
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() =>
+                  setResults([
+                    {
+                      id: -Date.now(),
+                      quote: "",
+                      author_name: "",
+                      author_meta: "",
+                      before_image_url: "",
+                      after_image_url: "",
+                      before_position: 20,
+                      after_position: 20,
+                      sort_order: results.length + 1,
+                    },
+                    ...results,
+                  ])
+                }
+                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-obsidian text-cream text-xs font-medium hover:bg-teal-deep transition-colors"
+              >
+                <Plus className="w-4 h-4" />
+                <span>Add Result</span>
+              </button>
             </div>
 
-            {results.map((r, idx) => (
-              <div
-                key={idx}
-                className="bg-white rounded-2xl border border-stone-border p-6 flex flex-col gap-4"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="font-mono text-xs uppercase text-ink-muted">
-                    Transformation #{idx + 1}
-                  </span>
+            {/* Results Page Headings & CTA Texts */}
+            {settings && (
+              <div className="bg-white rounded-2xl border border-stone-border p-5 flex flex-col gap-3">
+                <div className="flex items-center justify-between border-b border-stone-border pb-2.5">
+                  <h3 className="font-semibold text-sm">
+                    Results Section &amp; /results Page Texts
+                  </h3>
                   <button
                     type="button"
-                    onClick={() =>
-                      setPendingDelete({
-                        title: "Remove Client Result",
-                        itemName: r.author_name || `Transformation #${idx + 1}`,
-                        description:
-                          "This will remove this transformation from the list. Remember to click Save Results to publish changes.",
-                        confirmLabel: "Remove",
-                        onConfirm: () => {
-                          setResults((prev) => prev.filter((_, i) => i !== idx));
-                        },
-                      })
-                    }
-                    className="inline-flex items-center gap-1 text-red-600 text-xs hover:underline"
+                    onClick={saveSettings}
+                    disabled={saving}
+                    className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-obsidian text-cream text-xs font-medium hover:bg-teal-deep"
                   >
-                    <Trash2 className="w-3.5 h-3.5" />
-                    <span>Remove</span>
+                    <Save className="w-3.5 h-3.5" />
+                    <span>Save Texts</span>
                   </button>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <TextField
-                    label="Client Name"
-                    value={r.author_name}
-                    onChange={(v) => {
-                      const copy = [...results];
-                      copy[idx] = { ...copy[idx], author_name: v };
-                      setResults(copy);
-                    }}
+                    label="Results Heading"
+                    value={settings.results_title}
+                    onChange={(v) =>
+                      setSettings({ ...settings, results_title: v })
+                    }
                   />
                   <TextField
-                    label="Client Meta (Age · Program · Result)"
-                    value={r.author_meta}
-                    onChange={(v) => {
-                      const copy = [...results];
-                      copy[idx] = { ...copy[idx], author_meta: v };
-                      setResults(copy);
-                    }}
+                    label="/results Bottom CTA Heading"
+                    value={settings.results_cta_title || ""}
+                    onChange={(v) =>
+                      setSettings({ ...settings, results_cta_title: v })
+                    }
                   />
                 </div>
-                <TextAreaField
-                  label="Client Testimonial Quote"
-                  value={r.quote}
-                  onChange={(v) => {
-                    const copy = [...results];
-                    copy[idx] = { ...copy[idx], quote: v };
-                    setResults(copy);
-                  }}
-                />
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <CloudinaryField
-                    label="Before Photo"
-                    value={r.before_image_url}
-                    onChange={(v) => {
-                      const copy = [...results];
-                      copy[idx] = { ...copy[idx], before_image_url: v };
-                      setResults(copy);
-                    }}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <TextAreaField
+                    label="/results Page Subtitle"
+                    rows={2}
+                    value={settings.results_page_subtitle || ""}
+                    onChange={(v) =>
+                      setSettings({ ...settings, results_page_subtitle: v })
+                    }
                   />
-                  <CloudinaryField
-                    label="After Photo"
-                    value={r.after_image_url}
-                    onChange={(v) => {
-                      const copy = [...results];
-                      copy[idx] = { ...copy[idx], after_image_url: v };
-                      setResults(copy);
-                    }}
+                  <TextAreaField
+                    label="/results Bottom CTA Subtitle"
+                    rows={2}
+                    value={settings.results_cta_subtitle || ""}
+                    onChange={(v) =>
+                      setSettings({ ...settings, results_cta_subtitle: v })
+                    }
                   />
                 </div>
               </div>
-            ))}
+            )}
+
+            {/* Compact 2-Column Side-by-Side Result Cards with Individual Save Buttons */}
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 items-start">
+              {results.map((r, idx) => {
+                const isSavingThis = savingResultId === r.id;
+                const isUnsaved = r.id <= 0;
+                return (
+                  <div
+                    key={r.id}
+                    className={`bg-white rounded-2xl border p-4 flex flex-col gap-3 shadow-sm ${
+                      isUnsaved ? "border-cobalt ring-1 ring-cobalt/20" : "border-stone-border"
+                    }`}
+                  >
+                    {/* Card Header with Individual Save & Delete */}
+                    <div className="flex items-center justify-between gap-2 pb-2 border-b border-stone-border/60">
+                      <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-ink-muted">
+                        {isUnsaved ? "New Result (Unsaved)" : `Result #${idx + 1}`}
+                      </span>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => saveSingleResult(r, idx)}
+                          disabled={isSavingThis}
+                          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-obsidian text-cream text-xs font-medium hover:bg-teal-deep disabled:opacity-60 transition-colors"
+                        >
+                          <Save className="w-3.5 h-3.5" />
+                          <span>{isSavingThis ? "Saving..." : "Save"}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => deleteSingleResult(r)}
+                          className="p-1.5 rounded-full text-red-600 hover:bg-red-50 transition-colors"
+                          title="Delete result"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <TextField
+                        label="Client Name"
+                        value={r.author_name}
+                        onChange={(v) => {
+                          const copy = [...results];
+                          copy[idx] = { ...copy[idx], author_name: v };
+                          setResults(copy);
+                        }}
+                      />
+                      <TextField
+                        label="Client Meta"
+                        value={r.author_meta}
+                        onChange={(v) => {
+                          const copy = [...results];
+                          copy[idx] = { ...copy[idx], author_meta: v };
+                          setResults(copy);
+                        }}
+                      />
+                    </div>
+
+                    <TextAreaField
+                      label="Testimonial Quote"
+                      rows={2}
+                      value={r.quote}
+                      onChange={(v) => {
+                        const copy = [...results];
+                        copy[idx] = { ...copy[idx], quote: v };
+                        setResults(copy);
+                      }}
+                    />
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <CloudinaryField
+                        label="Before Photo"
+                        value={r.before_image_url}
+                        onChange={(v) => {
+                          const copy = [...results];
+                          copy[idx] = { ...copy[idx], before_image_url: v };
+                          setResults(copy);
+                        }}
+                      />
+                      <CloudinaryField
+                        label="After Photo"
+                        value={r.after_image_url}
+                        onChange={(v) => {
+                          const copy = [...results];
+                          copy[idx] = { ...copy[idx], after_image_url: v };
+                          setResults(copy);
+                        }}
+                      />
+                    </div>
+
+                    {/* Compact Vertical Alignment Row + Mini Live Preview */}
+                    <div className="flex flex-col sm:flex-row items-center gap-3 pt-2 border-t border-stone-border/60">
+                      <div className="flex-1 w-full flex flex-col gap-2">
+                        <label className="flex flex-col gap-1">
+                          <span className="text-[11px] font-mono uppercase text-ink-muted flex justify-between">
+                            <span>Before Align</span>
+                            <span>{r.before_position ?? 20}%</span>
+                          </span>
+                          <input
+                            type="range"
+                            min={0}
+                            max={100}
+                            value={r.before_position ?? 20}
+                            onChange={(e) => {
+                              const copy = [...results];
+                              copy[idx] = {
+                                ...copy[idx],
+                                before_position: Number(e.target.value),
+                              };
+                              setResults(copy);
+                            }}
+                            className="w-full accent-teal-deep"
+                          />
+                        </label>
+                        <label className="flex flex-col gap-1">
+                          <span className="text-[11px] font-mono uppercase text-ink-muted flex justify-between">
+                            <span>After Align</span>
+                            <span>{r.after_position ?? 20}%</span>
+                          </span>
+                          <input
+                            type="range"
+                            min={0}
+                            max={100}
+                            value={r.after_position ?? 20}
+                            onChange={(e) => {
+                              const copy = [...results];
+                              copy[idx] = {
+                                ...copy[idx],
+                                after_position: Number(e.target.value),
+                              };
+                              setResults(copy);
+                            }}
+                            className="w-full accent-teal-deep"
+                          />
+                        </label>
+                      </div>
+
+                      {r.before_image_url && r.after_image_url && (
+                        <div className="relative w-24 h-24 rounded-lg overflow-hidden bg-obsidian/20 border border-stone-border shrink-0">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={r.after_image_url}
+                            alt="After preview"
+                            style={{
+                              objectPosition: `50% ${r.after_position ?? 20}%`,
+                            }}
+                            className="absolute inset-0 w-full h-full object-cover"
+                          />
+                          <div
+                            className="absolute inset-0 overflow-hidden"
+                            style={{ clipPath: "inset(0 50% 0 0)" }}
+                          >
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={r.before_image_url}
+                              alt="Before preview"
+                              style={{
+                                objectPosition: `50% ${r.before_position ?? 20}%`,
+                              }}
+                              className="absolute inset-0 w-full h-full object-cover"
+                            />
+                          </div>
+                          <div className="absolute top-0 bottom-0 left-1/2 w-[1px] bg-white/90" />
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         )}
 
@@ -1332,7 +1614,7 @@ export default function AdminDashboard() {
                       year: "numeric",
                     }),
                     read_time: "5 min read",
-                    author_name: settings?.brand_name || "RN",
+                    author_name: settings?.brand_name || "RAHSHAN",
                     excerpt: "",
                     content: "",
                     cover_image_url: "",
@@ -1598,22 +1880,6 @@ export default function AdminDashboard() {
                   })
                 }
               />
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <TextField
-                  label="Insights Page Heading"
-                  value={settings.insights_title}
-                  onChange={(v) =>
-                    setSettings({ ...settings, insights_title: v })
-                  }
-                />
-                <TextField
-                  label="Insights Page Subtitle"
-                  value={settings.insights_subtitle}
-                  onChange={(v) =>
-                    setSettings({ ...settings, insights_subtitle: v })
-                  }
-                />
-              </div>
               <CloudinaryField
                 label="Contact Section Background Image"
                 value={settings.contact_bg_url}

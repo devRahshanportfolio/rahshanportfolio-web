@@ -5,25 +5,30 @@ import "./globals.css";
 export async function generateMetadata(): Promise<Metadata> {
   try {
     const settings = await getSiteSettings();
-    const title = settings.brand_name
-      ? `${settings.brand_name} — ${settings.hero_subtitle || "Personal Training"}`
-      : "RN";
+    const title = [settings.brand_name, settings.hero_subtitle]
+      .filter(Boolean)
+      .join(" — ");
     return {
       title,
       description: settings.hero_description || "",
       icons: {
-        icon: "/favicon.png?v=4",
-        shortcut: "/favicon.png?v=4",
-        apple: "/favicon.png?v=4",
+        icon: [
+          { url: "/favicon.ico?v=5", sizes: "any" },
+          { url: "/favicon.png?v=5", type: "image/png", sizes: "512x512" },
+        ],
+        shortcut: "/favicon.ico?v=5",
+        apple: "/favicon.png?v=5",
       },
     };
   } catch {
     return {
-      title: "RN",
       icons: {
-        icon: "/favicon.png?v=4",
-        shortcut: "/favicon.png?v=4",
-        apple: "/favicon.png?v=4",
+        icon: [
+          { url: "/favicon.ico?v=5", sizes: "any" },
+          { url: "/favicon.png?v=5", type: "image/png", sizes: "512x512" },
+        ],
+        shortcut: "/favicon.ico?v=5",
+        apple: "/favicon.png?v=5",
       },
     };
   }
@@ -37,6 +42,9 @@ export default function RootLayout({
   return (
     <html lang="en" className="scroll-smooth">
       <head>
+        <link rel="icon" href="/favicon.ico?v=5" sizes="any" />
+        <link rel="icon" type="image/png" href="/favicon.png?v=5" sizes="512x512" />
+        <link rel="apple-touch-icon" href="/favicon.png?v=5" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
           rel="preconnect"
