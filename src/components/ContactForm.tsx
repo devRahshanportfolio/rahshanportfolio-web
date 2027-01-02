@@ -114,6 +114,7 @@ export default function ContactForm({
 }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
   const [programInterest, setProgramInterest] = useState(defaultProgram);
   const [primaryGoal, setPrimaryGoal] = useState("");
   const [message, setMessage] = useState("");
@@ -122,11 +123,19 @@ export default function ContactForm({
   const [error, setError] = useState("");
 
   const isComplete = Boolean(
-    name.trim() && email.trim() && programInterest && primaryGoal && message.trim()
+    name.trim() &&
+      (email.trim() || phone.trim()) &&
+      programInterest &&
+      primaryGoal &&
+      message.trim()
   );
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (!email.trim() && !phone.trim()) {
+      setError("Please enter either your email address or mobile number.");
+      return;
+    }
     if (!programInterest || !primaryGoal) {
       setError("Please select your program interest and primary goal.");
       return;
@@ -140,6 +149,7 @@ export default function ContactForm({
         body: JSON.stringify({
           name,
           email,
+          phone,
           program_interest: programInterest,
           primary_goal: primaryGoal,
           message,
@@ -150,6 +160,7 @@ export default function ContactForm({
       setSubmitted(true);
       setName("");
       setEmail("");
+      setPhone("");
       setProgramInterest(defaultProgram);
       setPrimaryGoal("");
       setMessage("");
@@ -190,29 +201,44 @@ export default function ContactForm({
         onSubmit={handleSubmit}
         className="bg-[#f4f4ef] text-[#1e2124] rounded-[16px] p-6 sm:p-8 shadow-xl flex flex-col gap-5"
       >
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-          <label className="flex flex-col gap-1.5 text-[13px] font-medium text-[#1e2124]">
-            <span>Name*</span>
-            <input
-              type="text"
-              required
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Your name"
-              className="w-full rounded-t-[8px] border-0 border-b border-[#9ca3af] bg-[#ecece6] px-3.5 py-2.5 text-[14px] text-[#1e2124] placeholder:text-[#7a7e80] focus:outline-none focus:border-[#2563eb] transition-colors"
-            />
-          </label>
-          <label className="flex flex-col gap-1.5 text-[13px] font-medium text-[#1e2124]">
-            <span>Email*</span>
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
-              className="w-full rounded-t-[8px] border-0 border-b border-[#9ca3af] bg-[#ecece6] px-3.5 py-2.5 text-[14px] text-[#1e2124] placeholder:text-[#7a7e80] focus:outline-none focus:border-[#2563eb] transition-colors"
-            />
-          </label>
+        <label className="flex flex-col gap-1.5 text-[13px] font-medium text-[#1e2124]">
+          <span>Name*</span>
+          <input
+            type="text"
+            required
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Your name"
+            className="w-full rounded-t-[8px] border-0 border-b border-[#9ca3af] bg-[#ecece6] px-3.5 py-2.5 text-[14px] text-[#1e2124] placeholder:text-[#7a7e80] focus:outline-none focus:border-[#2563eb] transition-colors"
+          />
+        </label>
+
+        <div className="flex flex-col gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <label className="flex flex-col gap-1.5 text-[13px] font-medium text-[#1e2124]">
+              <span>Email</span>
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
+                className="w-full rounded-t-[8px] border-0 border-b border-[#9ca3af] bg-[#ecece6] px-3.5 py-2.5 text-[14px] text-[#1e2124] placeholder:text-[#7a7e80] focus:outline-none focus:border-[#2563eb] transition-colors"
+              />
+            </label>
+            <label className="flex flex-col gap-1.5 text-[13px] font-medium text-[#1e2124]">
+              <span>Mobile Number</span>
+              <input
+                type="tel"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="+91 98765 43210"
+                className="w-full rounded-t-[8px] border-0 border-b border-[#9ca3af] bg-[#ecece6] px-3.5 py-2.5 text-[14px] text-[#1e2124] placeholder:text-[#7a7e80] focus:outline-none focus:border-[#2563eb] transition-colors"
+              />
+            </label>
+          </div>
+          <p className="text-[11px] text-[#4d5051]">
+            * Please provide either an Email or a Mobile Number.
+          </p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
