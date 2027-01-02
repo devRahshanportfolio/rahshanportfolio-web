@@ -99,6 +99,21 @@ function CustomSelect({
   );
 }
 
+const COUNTRY_CODES = [
+  { code: "+971", label: "AE (+971)" },
+  { code: "+91", label: "IN (+91)" },
+  { code: "+61", label: "AU (+61)" },
+  { code: "+1", label: "US (+1)" },
+  { code: "+44", label: "UK (+44)" },
+  { code: "+65", label: "SG (+65)" },
+  { code: "+64", label: "NZ (+64)" },
+  { code: "+60", label: "MY (+60)" },
+  { code: "+94", label: "LK (+94)" },
+  { code: "+49", label: "DE (+49)" },
+  { code: "+33", label: "FR (+33)" },
+  { code: "+81", label: "JP (+81)" },
+];
+
 export default function ContactForm({
   defaultProgram = "",
   programOptions = [],
@@ -114,6 +129,7 @@ export default function ContactForm({
 }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [countryCode, setCountryCode] = useState("+971");
   const [phone, setPhone] = useState("");
   const [programInterest, setProgramInterest] = useState(defaultProgram);
   const [primaryGoal, setPrimaryGoal] = useState("");
@@ -143,13 +159,18 @@ export default function ContactForm({
     setSubmitting(true);
     setError("");
     try {
+      const formattedPhone = phone.trim()
+        ? phone.trim().startsWith("+")
+          ? phone.trim()
+          : `${countryCode} ${phone.trim()}`
+        : "";
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name,
           email,
-          phone,
+          phone: formattedPhone,
           program_interest: programInterest,
           primary_goal: primaryGoal,
           message,
@@ -227,13 +248,27 @@ export default function ContactForm({
             </label>
             <label className="flex flex-col gap-1.5 text-[13px] font-medium text-[#1e2124]">
               <span>Mobile Number</span>
-              <input
-                type="tel"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                placeholder="+91 98765 43210"
-                className="w-full rounded-t-[8px] border-0 border-b border-[#9ca3af] bg-[#ecece6] px-3.5 py-2.5 text-[14px] text-[#1e2124] placeholder:text-[#7a7e80] focus:outline-none focus:border-[#2563eb] transition-colors"
-              />
+              <div className="flex items-stretch gap-2">
+                <select
+                  aria-label="Country code"
+                  value={countryCode}
+                  onChange={(e) => setCountryCode(e.target.value)}
+                  className="shrink-0 rounded-t-[8px] border-0 border-b border-[#9ca3af] bg-[#ecece6] px-2.5 py-2.5 text-[13px] text-[#1e2124] focus:outline-none focus:border-[#2563eb] transition-colors"
+                >
+                  {COUNTRY_CODES.map((c) => (
+                    <option key={c.code} value={c.code}>
+                      {c.label}
+                    </option>
+                  ))}
+                </select>
+                <input
+                  type="tel"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="Enter your number"
+                  className="w-full min-w-0 rounded-t-[8px] border-0 border-b border-[#9ca3af] bg-[#ecece6] px-3.5 py-2.5 text-[14px] text-[#1e2124] placeholder:text-[#7a7e80] focus:outline-none focus:border-[#2563eb] transition-colors"
+                />
+              </div>
             </label>
           </div>
           <p className="text-[11px] text-[#4d5051]">
