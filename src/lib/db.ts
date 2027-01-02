@@ -1,5 +1,6 @@
 import mysql, { Pool, RowDataPacket } from "mysql2/promise";
 import bcrypt from "bcryptjs";
+import { HARDCODED_ADMIN_EMAIL, HARDCODED_ADMIN_PASSWORD } from "@/lib/auth";
 
 declare global {
   // eslint-disable-next-line no-var
@@ -214,16 +215,15 @@ export async function ensureSchema(): Promise<void> {
     )
   `);
 
-  // Ensure initial admin account exists from environment variables
+  // Ensure initial admin account exists
   const [adminRows] = await pool.query<RowDataPacket[]>(
     "SELECT COUNT(*) as cnt FROM rn_admins"
   );
-  if (Number(adminRows[0]?.cnt || 0) === 0 && process.env.ADMIN_EMAIL && process.env.ADMIN_PASSWORD) {
-    const adminEmail = process.env.ADMIN_EMAIL.trim().toLowerCase();
-    const hash = await bcrypt.hash(process.env.ADMIN_PASSWORD, 10);
+  if (Number(adminRows[0]?.cnt || 0) === 0) {
+    const hash = await bcrypt.hash(HARDCODED_ADMIN_PASSWORD, 10);
     await pool.query(
       "INSERT INTO rn_admins (email, password_hash, name) VALUES (?, ?, ?)",
-      [adminEmail, hash, "RAHSHAN Admin"]
+      [HARDCODED_ADMIN_EMAIL, hash, "RAHSHAN Admin"]
     );
   }
 
