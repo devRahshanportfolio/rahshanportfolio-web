@@ -1894,6 +1894,59 @@ export default function AdminDashboard() {
                   setSettings({ ...settings, contact_bg_url: v })
                 }
               />
+
+              <div className="border-t border-stone-border pt-4 flex flex-col gap-3">
+                <div>
+                  <h3 className="font-semibold text-sm text-ink">
+                    Footer Social Links
+                  </h3>
+                  <p className="text-xs text-ink-muted">
+                    Only platforms with a link will be shown in the footer.
+                  </p>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {["X.com", "Instagram", "Facebook", "LinkedIn", "YouTube"].map(
+                    (platform) => {
+                      const existing = (settings.social_links || []).find(
+                        (s) =>
+                          s.label.toLowerCase() === platform.toLowerCase() ||
+                          (platform === "X.com" &&
+                            s.label.toLowerCase().includes("twitter"))
+                      );
+                      return (
+                        <TextField
+                          key={platform}
+                          label={`${platform} URL`}
+                          value={existing?.url || ""}
+                          onChange={(v) => {
+                            const platforms = [
+                              "X.com",
+                              "Instagram",
+                              "Facebook",
+                              "LinkedIn",
+                              "YouTube",
+                            ];
+                            const current = settings.social_links || [];
+                            const updated = platforms.map((p) => {
+                              if (p === platform) {
+                                return { label: p, url: v };
+                              }
+                              const found = current.find(
+                                (s) =>
+                                  s.label.toLowerCase() === p.toLowerCase() ||
+                                  (p === "X.com" &&
+                                    s.label.toLowerCase().includes("twitter"))
+                              );
+                              return { label: p, url: found?.url || "" };
+                            });
+                            setSettings({ ...settings, social_links: updated });
+                          }}
+                        />
+                      );
+                    }
+                  )}
+                </div>
+              </div>
             </div>
 
             <div className="bg-white rounded-2xl border border-stone-border p-6 flex flex-col gap-5">

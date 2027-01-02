@@ -42,6 +42,10 @@ function SocialBadgeIcon({ label }: { label: string }) {
 }
 
 export default function Footer({ settings }: { settings: SiteSettings }) {
+  const activeSocialLinks = (settings.social_links || []).filter(
+    (s) => s.url && s.url.trim() !== "" && s.url.trim() !== "#"
+  );
+
   return (
     <footer className="bg-[#f4f4ef] text-[#1e2124] px-5 sm:px-10 lg:px-6 pt-20 pb-6 overflow-hidden">
       <div className="max-w-[1360px] lg:max-w-none mx-auto flex flex-col gap-14">
@@ -96,27 +100,29 @@ export default function Footer({ settings }: { settings: SiteSettings }) {
             </div>
 
             {/* FOLLOW with Dark Charcoal Rounded-Square Social Icons */}
-            <div className="flex flex-col gap-4">
-              <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#7a7e80]">
-                FOLLOW
-              </p>
-              <div className="flex flex-col gap-2.5">
-                {settings.social_links.map((s) => (
-                  <a
-                    key={s.label}
-                    href={s.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="group inline-flex items-center gap-2.5 text-[13px] font-semibold uppercase tracking-[0.02em] text-[#1e2124] hover:text-[#2563eb] transition-colors"
-                  >
-                    <span className="w-6 h-6 rounded-[6px] bg-[#1e2124] text-white flex items-center justify-center group-hover:bg-[#2563eb] transition-colors shrink-0">
-                      <SocialBadgeIcon label={s.label} />
-                    </span>
-                    <span>{s.label}</span>
-                  </a>
-                ))}
+            {activeSocialLinks.length > 0 && (
+              <div className="flex flex-col gap-4">
+                <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#7a7e80]">
+                  FOLLOW
+                </p>
+                <div className="flex flex-col gap-2.5">
+                  {activeSocialLinks.map((s) => (
+                    <a
+                      key={s.label}
+                      href={s.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="group inline-flex items-center gap-2.5 text-[13px] font-semibold uppercase tracking-[0.02em] text-[#1e2124] hover:text-[#2563eb] transition-colors"
+                    >
+                      <span className="w-6 h-6 rounded-[6px] bg-[#1e2124] text-white flex items-center justify-center group-hover:bg-[#2563eb] transition-colors shrink-0">
+                        <SocialBadgeIcon label={s.label} />
+                      </span>
+                      <span>{s.label}</span>
+                    </a>
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
           </div>
         </Reveal>
 
