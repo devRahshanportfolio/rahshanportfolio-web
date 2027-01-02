@@ -1,4 +1,4 @@
-import { Calendar, Mail, MapPin, Phone } from "lucide-react";
+import { Mail, MapPin, Phone } from "lucide-react";
 import { getAllHomeContent } from "@/lib/content";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -404,57 +404,49 @@ export default async function HomePage() {
               </div>
 
               <div className="flex flex-col gap-4 pt-2">
-                <a
-                  href={`mailto:${settings.contact_email}`}
-                  className="inline-flex items-center gap-3.5 text-white hover:text-[#dce8ff] transition-colors"
-                >
-                  <span className="w-6 h-6 rounded-[6px] bg-white text-[#1e2124] flex items-center justify-center shrink-0">
-                    <Mail className="w-3.5 h-3.5" />
-                  </span>
-                  <span className="text-[15px] underline underline-offset-4">
-                    {settings.contact_email}
-                  </span>
-                </a>
+                {settings.contact_email?.trim() && (
+                  <a
+                    href={`mailto:${settings.contact_email}`}
+                    className="inline-flex items-center gap-3.5 text-white hover:text-[#dce8ff] transition-colors"
+                  >
+                    <span className="w-6 h-6 rounded-[6px] bg-white text-[#1e2124] flex items-center justify-center shrink-0">
+                      <Mail className="w-3.5 h-3.5" />
+                    </span>
+                    <span className="text-[15px] underline underline-offset-4">
+                      {settings.contact_email}
+                    </span>
+                  </a>
+                )}
 
-                <a
-                  href={`tel:${settings.contact_phone.replace(/\s+/g, "")}`}
-                  className="inline-flex items-center gap-3.5 text-white hover:text-[#dce8ff] transition-colors"
-                >
-                  <span className="w-6 h-6 rounded-[6px] bg-white text-[#1e2124] flex items-center justify-center shrink-0">
-                    <Phone className="w-3.5 h-3.5" />
-                  </span>
-                  <span className="text-[15px] underline underline-offset-4">
-                    {settings.contact_phone}
-                  </span>
-                </a>
+                {settings.contact_phone?.trim() && (
+                  <a
+                    href={`tel:${settings.contact_phone.replace(/\s+/g, "")}`}
+                    className="inline-flex items-center gap-3.5 text-white hover:text-[#dce8ff] transition-colors"
+                  >
+                    <span className="w-6 h-6 rounded-[6px] bg-white text-[#1e2124] flex items-center justify-center shrink-0">
+                      <Phone className="w-3.5 h-3.5" />
+                    </span>
+                    <span className="text-[15px] underline underline-offset-4">
+                      {settings.contact_phone}
+                    </span>
+                  </a>
+                )}
 
-                <a
-                  href={settings.contact_cal_url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-3.5 text-white hover:text-[#dce8ff] transition-colors"
-                >
-                  <span className="w-6 h-6 rounded-[6px] bg-white text-[#1e2124] flex items-center justify-center shrink-0">
-                    <Calendar className="w-3.5 h-3.5" />
-                  </span>
-                  <span className="text-[15px] underline underline-offset-4">
-                    {settings.contact_cal_label}
-                  </span>
-                </a>
-
-                <a
-                  href={settings.contact_maps_url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-3.5 text-white hover:text-[#dce8ff] transition-colors"
-                >
-                  <span className="w-6 h-6 rounded-[6px] bg-white text-[#1e2124] flex items-center justify-center shrink-0">
-                    <MapPin className="w-3.5 h-3.5" />
-                  </span>
-                  <span className="text-[15px] underline underline-offset-4">
-                    {settings.contact_address}
-                  </span>
-                </a>
+                {settings.contact_address?.trim() && (
+                  <a
+                    href={settings.contact_maps_url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-3.5 text-white hover:text-[#dce8ff] transition-colors"
+                  >
+                    <span className="w-6 h-6 rounded-[6px] bg-white text-[#1e2124] flex items-center justify-center shrink-0">
+                      <MapPin className="w-3.5 h-3.5" />
+                    </span>
+                    <span className="text-[15px] underline underline-offset-4">
+                      {settings.contact_address}
+                    </span>
+                  </a>
+                )}
               </div>
             </Reveal>
 
