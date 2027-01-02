@@ -3,6 +3,9 @@ import { cookies } from "next/headers";
 
 const COOKIE_NAME = "rn_admin_session";
 
+export const HARDCODED_ADMIN_EMAIL = "rahshancoach@gmail.com";
+export const HARDCODED_ADMIN_PASSWORD = "Rahshan@admin";
+
 function getSecret() {
   const secret =
     process.env.JWT_SECRET || "rn-default-dev-secret-change-in-production-32chars";

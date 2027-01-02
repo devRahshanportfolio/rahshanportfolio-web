@@ -2,7 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { RowDataPacket } from "mysql2/promise";
 import { ensureSchema, getPool, isDbConfigured } from "@/lib/db";
-import { createSessionToken, setAdminCookie } from "@/lib/auth";
+import {
+  HARDCODED_ADMIN_EMAIL,
+  HARDCODED_ADMIN_PASSWORD,
+  createSessionToken,
+  setAdminCookie,
+} from "@/lib/auth";
 
 export async function POST(req: NextRequest) {
   try {
@@ -12,6 +17,26 @@ export async function POST(req: NextRequest) {
         { error: "Email and password are required." },
         { status: 400 }
       );
+    }
+
+    const normalizedEmail = String(email).trim().toLowerCase();
+    const rawPassword = String(password);
+
+    if (
+      normalizedEmail === HARDCODED_ADMIN_EMAIL &&
+      rawPassword === HARDCODED_ADMIN_PASSWORD
+    ) {
+      const user = {
+        id: 1,
+        email: HARDCODED_ADMIN_EMAIL,
+        name: "RN Admin",
+      };
+      const token = await createSessionToken(user);
+      await setAdminCookie(token);
+      return NextResponse.json({
+        user,
+        dbConfigured: isDbConfigured(),
+      });
     }
 
     if (!isDbConfigured()) {
@@ -25,7 +50,7 @@ export async function POST(req: NextRequest) {
     const pool = getPool();
     const [rows] = await pool.query<RowDataPacket[]>(
       "SELECT id, email, name, password_hash FROM rn_admins WHERE email = ? LIMIT 1",
-      [String(email).trim().toLowerCase()]
+      [normalizedEmail]
     );
 
     if (!rows.length) {

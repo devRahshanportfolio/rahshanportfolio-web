@@ -24,6 +24,7 @@ import {
   Star,
 } from "lucide-react";
 import CloudinaryField from "./CloudinaryField";
+import DeleteConfirmModal from "./DeleteConfirmModal";
 import type {
   BenefitItem,
   FaqItem,
@@ -58,6 +59,14 @@ interface Inquiry {
   created_at: string;
 }
 
+interface PendingDelete {
+  title: string;
+  itemName?: string;
+  description: string;
+  confirmLabel?: string;
+  onConfirm: () => Promise<void> | void;
+}
+
 export default function AdminDashboard() {
   const [authLoading, setAuthLoading] = useState(true);
   const [authenticated, setAuthenticated] = useState(false);
@@ -89,6 +98,21 @@ export default function AdminDashboard() {
   const [insights, setInsights] = useState<InsightItem[]>([]);
   const [editingInsight, setEditingInsight] = useState<InsightItem | null>(null);
   const [inquiries, setInquiries] = useState<Inquiry[]>([]);
+  const [pendingDelete, setPendingDelete] = useState<PendingDelete | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
+  async function handleConfirmDelete() {
+    if (!pendingDelete) return;
+    setDeleting(true);
+    try {
+      await pendingDelete.onConfirm();
+      setPendingDelete(null);
+    } catch (e) {
+      showToast("err", e instanceof Error ? e.message : "Delete failed");
+    } finally {
+      setDeleting(false);
+    }
+  }
 
   const showToast = (type: "ok" | "err", msg: string) => {
     setToast({ type, msg });
@@ -218,17 +242,22 @@ export default function AdminDashboard() {
     }
   }
 
-  async function deleteProgram(id: number) {
-    if (!confirm("Delete this program?")) return;
-    const res = await fetch("/api/admin/programs", {
-      method: "DELETE",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id }),
+  function requestDeleteProgram(program: ProgramItem) {
+    setPendingDelete({
+      title: "Delete Program",
+      itemName: program.title,
+      description: "This will permanently remove this program from the website.",
+      onConfirm: async () => {
+        const res = await fetch("/api/admin/programs", {
+          method: "DELETE",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: program.id }),
+        });
+        if (!res.ok) throw new Error("Failed to delete program");
+        await loadAllData();
+        showToast("ok", "Program deleted");
+      },
     });
-    if (res.ok) {
-      await loadAllData();
-      showToast("ok", "Program deleted");
-    }
   }
 
   async function saveSingleResult(r: ResultItem, idx: number) {
@@ -257,24 +286,29 @@ export default function AdminDashboard() {
     }
   }
 
-  async function deleteSingleResult(r: ResultItem) {
-    if (r.id <= 0) {
-      setResults((prev) => prev.filter((item) => item.id !== r.id));
-      return;
-    }
-    if (!confirm("Delete this client result?")) return;
-    try {
-      const res = await fetch("/api/admin/results", {
-        method: "DELETE",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: r.id }),
-      });
-      if (!res.ok) throw new Error("Failed to delete result");
-      setResults((prev) => prev.filter((item) => item.id !== r.id));
-      showToast("ok", "Result deleted");
-    } catch (e) {
-      showToast("err", e instanceof Error ? e.message : "Delete failed");
-    }
+  function deleteSingleResult(r: ResultItem) {
+    setPendingDelete({
+      title: "Delete Client Result",
+      itemName: r.author_name || "Client Transformation",
+      description:
+        r.id <= 0
+          ? "This will remove this unsaved transformation from the list."
+          : "This will permanently delete this client result from the website.",
+      onConfirm: async () => {
+        if (r.id <= 0) {
+          setResults((prev) => prev.filter((item) => item.id !== r.id));
+          return;
+        }
+        const res = await fetch("/api/admin/results", {
+          method: "DELETE",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: r.id }),
+        });
+        if (!res.ok) throw new Error("Failed to delete result");
+        setResults((prev) => prev.filter((item) => item.id !== r.id));
+        showToast("ok", "Result deleted");
+      },
+    });
   }
 
   async function saveInsight() {
@@ -299,17 +333,22 @@ export default function AdminDashboard() {
     }
   }
 
-  async function deleteInsight(id: number) {
-    if (!confirm("Delete this insight article?")) return;
-    const res = await fetch("/api/admin/insights", {
-      method: "DELETE",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id }),
+  function requestDeleteInsight(post: InsightItem) {
+    setPendingDelete({
+      title: "Delete Insight Article",
+      itemName: post.title,
+      description: "This will permanently delete this article from the website.",
+      onConfirm: async () => {
+        const res = await fetch("/api/admin/insights", {
+          method: "DELETE",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: post.id }),
+        });
+        if (!res.ok) throw new Error("Failed to delete article");
+        await loadAllData();
+        showToast("ok", "Article deleted");
+      },
     });
-    if (res.ok) {
-      await loadAllData();
-      showToast("ok", "Article deleted");
-    }
   }
 
   async function updateInquiryStatus(id: number, status: string) {
@@ -321,14 +360,22 @@ export default function AdminDashboard() {
     await loadAllData();
   }
 
-  async function deleteInquiry(id: number) {
-    if (!confirm("Delete this inquiry?")) return;
-    await fetch("/api/admin/inquiries", {
-      method: "DELETE",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id }),
+  function requestDeleteInquiry(inq: Inquiry) {
+    setPendingDelete({
+      title: "Delete Inquiry",
+      itemName: inq.name ? `${inq.name} (${inq.email})` : inq.email,
+      description: "This will permanently delete this contact inquiry.",
+      onConfirm: async () => {
+        const res = await fetch("/api/admin/inquiries", {
+          method: "DELETE",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: inq.id }),
+        });
+        if (!res.ok) throw new Error("Failed to delete inquiry");
+        await loadAllData();
+        showToast("ok", "Inquiry deleted");
+      },
     });
-    await loadAllData();
   }
 
   if (authLoading) {
@@ -1048,7 +1095,7 @@ export default function AdminDashboard() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => deleteProgram(p.id)}
+                        onClick={() => requestDeleteProgram(p)}
                         className="p-1.5 rounded-full text-red-600 hover:bg-red-50"
                         title="Delete program"
                       >
@@ -1504,10 +1551,22 @@ export default function AdminDashboard() {
                   </span>
                   <button
                     type="button"
-                    onClick={() => setFaqs(faqs.filter((_, i) => i !== idx))}
-                    className="text-red-600 text-xs hover:underline"
+                    onClick={() =>
+                      setPendingDelete({
+                        title: "Remove FAQ",
+                        itemName: f.question || `Question #${idx + 1}`,
+                        description:
+                          "This will remove this question from the list. Remember to click Save FAQs to publish changes.",
+                        confirmLabel: "Remove",
+                        onConfirm: () => {
+                          setFaqs((prev) => prev.filter((_, i) => i !== idx));
+                        },
+                      })
+                    }
+                    className="inline-flex items-center gap-1 text-red-600 text-xs hover:underline"
                   >
-                    Remove
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>Remove</span>
                   </button>
                 </div>
                 <TextField
@@ -1717,8 +1776,9 @@ export default function AdminDashboard() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => deleteInsight(post.id)}
+                        onClick={() => requestDeleteInsight(post)}
                         className="p-1.5 rounded-full text-red-600 hover:bg-red-50"
+                        title="Delete article"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -1939,8 +1999,9 @@ export default function AdminDashboard() {
                         </select>
                         <button
                           type="button"
-                          onClick={() => deleteInquiry(inq.id)}
+                          onClick={() => requestDeleteInquiry(inq)}
                           className="p-1.5 rounded-full text-red-600 hover:bg-red-50"
+                          title="Delete inquiry"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -1956,6 +2017,17 @@ export default function AdminDashboard() {
           </div>
         )}
       </main>
+
+      <DeleteConfirmModal
+        open={Boolean(pendingDelete)}
+        title={pendingDelete?.title}
+        itemName={pendingDelete?.itemName}
+        description={pendingDelete?.description}
+        confirmLabel={pendingDelete?.confirmLabel}
+        loading={deleting}
+        onConfirm={handleConfirmDelete}
+        onCancel={() => setPendingDelete(null)}
+      />
     </div>
   );
 }
