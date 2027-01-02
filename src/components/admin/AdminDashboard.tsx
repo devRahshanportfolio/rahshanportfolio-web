@@ -11,6 +11,7 @@ import {
   HelpCircle,
   FileText,
   Mail,
+  MessageCircle,
   LogOut,
   Save,
   Plus,
@@ -52,6 +53,7 @@ interface Inquiry {
   id: number;
   name: string;
   email: string;
+  phone?: string;
   program_interest: string;
   primary_goal: string;
   message: string;
@@ -361,9 +363,14 @@ export default function AdminDashboard() {
   }
 
   function requestDeleteInquiry(inq: Inquiry) {
+    const contactInfo = [inq.email, inq.phone].filter(Boolean).join(" • ");
     setPendingDelete({
       title: "Delete Inquiry",
-      itemName: inq.name ? `${inq.name} (${inq.email})` : inq.email,
+      itemName: inq.name
+        ? contactInfo
+          ? `${inq.name} (${contactInfo})`
+          : inq.name
+        : contactInfo,
       description: "This will permanently delete this contact inquiry.",
       onConfirm: async () => {
         const res = await fetch("/api/admin/inquiries", {
@@ -1978,14 +1985,42 @@ export default function AdminDashboard() {
                         <h3 className="font-semibold text-base text-ink">
                           {inq.name}{" "}
                           <span className="font-normal text-sm text-ink-muted">
-                            ({inq.email})
+                            (
+                            {[inq.email, inq.phone].filter(Boolean).join(" • ")}
+                            )
                           </span>
                         </h3>
                         <p className="font-mono text-xs text-teal-deep mt-0.5">
                           {inq.program_interest} • {inq.primary_goal}
                         </p>
                       </div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        {inq.phone && (
+                          <a
+                            href={`https://wa.me/${inq.phone.replace(/[^\d]/g, "")}?text=${encodeURIComponent(
+                              `Hi ${inq.name}, thanks for reaching out regarding ${inq.program_interest}!`
+                            )}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-medium hover:bg-emerald-700 transition-colors"
+                            title={`WhatsApp ${inq.phone}`}
+                          >
+                            <MessageCircle className="w-3.5 h-3.5" />
+                            <span>WhatsApp</span>
+                          </a>
+                        )}
+                        {inq.email && (
+                          <a
+                            href={`mailto:${inq.email}?subject=${encodeURIComponent(
+                              `Re: ${inq.program_interest} Inquiry`
+                            )}`}
+                            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-obsidian text-cream text-xs font-medium hover:bg-teal-deep transition-colors"
+                            title={`Email ${inq.email}`}
+                          >
+                            <Mail className="w-3.5 h-3.5" />
+                            <span>Email</span>
+                          </a>
+                        )}
                         <select
                           value={inq.status}
                           onChange={(e) =>

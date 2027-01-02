@@ -6,13 +6,21 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const name = String(body.name || "").trim();
     const email = String(body.email || "").trim();
+    const phone = String(body.phone || "").trim();
     const program_interest = String(body.program_interest || "").trim();
     const primary_goal = String(body.primary_goal || "").trim();
     const message = String(body.message || "").trim();
 
-    if (!name || !email || !program_interest || !primary_goal || !message) {
+    if (!name || !program_interest || !primary_goal || !message) {
       return NextResponse.json(
-        { error: "All fields are required." },
+        { error: "Please fill in all required fields." },
+        { status: 400 }
+      );
+    }
+
+    if (!email && !phone) {
+      return NextResponse.json(
+        { error: "Please provide either an email address or a mobile number." },
         { status: 400 }
       );
     }
@@ -21,9 +29,9 @@ export async function POST(req: NextRequest) {
       await ensureSchema();
       const pool = getPool();
       await pool.query(
-        `INSERT INTO rn_inquiries (name, email, program_interest, primary_goal, message)
-         VALUES (?, ?, ?, ?, ?)`,
-        [name, email, program_interest, primary_goal, message]
+        `INSERT INTO rn_inquiries (name, email, phone, program_interest, primary_goal, message)
+         VALUES (?, ?, ?, ?, ?, ?)`,
+        [name, email, phone, program_interest, primary_goal, message]
       );
     }
 
