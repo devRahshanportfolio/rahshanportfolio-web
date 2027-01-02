@@ -2,7 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { RowDataPacket } from "mysql2/promise";
 import { ensureSchema, getPool, isDbConfigured } from "@/lib/db";
-import { createSessionToken, setAdminCookie } from "@/lib/auth";
+import {
+  HARDCODED_ADMIN_EMAIL,
+  HARDCODED_ADMIN_PASSWORD,
+  createSessionToken,
+  setAdminCookie,
+} from "@/lib/auth";
 
 export async function POST(req: NextRequest) {
   try {
@@ -14,21 +19,27 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const normalizedEmail = String(email).trim().toLowerCase();
+    const rawPassword = String(password);
+
+    if (
+      normalizedEmail === HARDCODED_ADMIN_EMAIL &&
+      rawPassword === HARDCODED_ADMIN_PASSWORD
+    ) {
+      const user = {
+        id: 1,
+        email: HARDCODED_ADMIN_EMAIL,
+        name: "RN Admin",
+      };
+      const token = await createSessionToken(user);
+      await setAdminCookie(token);
+      return NextResponse.json({
+        user,
+        dbConfigured: isDbConfigured(),
+      });
+    }
+
     if (!isDbConfigured()) {
-      const envEmail = process.env.ADMIN_EMAIL || "admin@rn-training.com";
-      const envPass = process.env.ADMIN_PASSWORD || "Admin@123";
-      if (email === envEmail && password === envPass) {
-        const token = await createSessionToken({
-          id: 1,
-          email: envEmail,
-          name: "RN Admin",
-        });
-        await setAdminCookie(token);
-        return NextResponse.json({
-          user: { id: 1, email: envEmail, name: "RN Admin" },
-          dbConfigured: false,
-        });
-      }
       return NextResponse.json(
         { error: "Invalid email or password." },
         { status: 401 }
@@ -39,7 +50,7 @@ export async function POST(req: NextRequest) {
     const pool = getPool();
     const [rows] = await pool.query<RowDataPacket[]>(
       "SELECT id, email, name, password_hash FROM rn_admins WHERE email = ? LIMIT 1",
-      [String(email).trim().toLowerCase()]
+      [normalizedEmail]
     );
 
     if (!rows.length) {
