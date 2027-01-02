@@ -196,7 +196,8 @@ export async function ensureSchema(): Promise<void> {
     CREATE TABLE IF NOT EXISTS rn_inquiries (
       id INT AUTO_INCREMENT PRIMARY KEY,
       name VARCHAR(160) NOT NULL,
-      email VARCHAR(191) NOT NULL,
+      email VARCHAR(191) NOT NULL DEFAULT '',
+      phone VARCHAR(40) NOT NULL DEFAULT '',
       program_interest VARCHAR(160) NOT NULL,
       primary_goal VARCHAR(160) NOT NULL,
       message TEXT NOT NULL,
@@ -204,6 +205,15 @@ export async function ensureSchema(): Promise<void> {
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     )
   `);
+
+  const [inqCols] = await pool.query<RowDataPacket[]>(
+    "SHOW COLUMNS FROM rn_inquiries LIKE 'phone'"
+  );
+  if (inqCols.length === 0) {
+    await pool.query(
+      "ALTER TABLE rn_inquiries ADD COLUMN phone VARCHAR(40) NOT NULL DEFAULT '' AFTER email"
+    );
+  }
 
   await pool.query(`
     CREATE TABLE IF NOT EXISTS rn_admins (
